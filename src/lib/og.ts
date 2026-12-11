@@ -26,6 +26,7 @@ export async function renderOg({ title, kicker }: { title: string; kicker: strin
     {
       width: "100%",
       height: "100%",
+      boxSizing: "border-box", // keep the padding inside 1200×630, otherwise the right and bottom get cut off
       display: "flex",
       flexDirection: "column",
       justifyContent: "space-between",
