@@ -3,6 +3,7 @@ title: "Stop Asking AI to Do Your Work"
 date: "2025-12-23"
 description: "I've been using AI since ChatGPT launched. It made me dumber. And I still can't stop."
 unlisted: true
+draft: true
 ---
 
 I need to be honest with you about something.

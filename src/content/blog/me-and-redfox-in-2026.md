@@ -3,6 +3,7 @@ title: "Me and RedFox Studios in 2026"
 date: "2025-12-28"
 description: "It's almost 2026. And honestly, I need to talk about where I'm at - both personally and with RedFox Studios."
 unlisted: true
+draft: true
 ---
 
 It's almost 2026. Four days left until we close out another year, and honestly, I need to talk about where I'm at - both personally and with RedFox Studios.

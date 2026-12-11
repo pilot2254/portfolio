@@ -1,10 +1,9 @@
 ---
 title: 'From a "GTA V in your browser" link to a Chrome cookie stealer: unpacking a six-layer ClickFix chain'
 date: "2026-12-11"
-description: "I was looking for a GTA V browser port and ended up on a fake Cloudflare check that wanted me to paste something into Win+R. So obviously I didn't, and took the whole thing apart instead. Six layers, one image stored backwards, and a Chrome cookie stealer at the end."
+description: "I was looking for the famous GTA V browser port and ended up on a fake Cloudflare check that wanted me to paste something into Win+R. So obviously I didn't, and took the whole thing apart instead. Six layers, one image stored backwards, and a Chrome cookie stealer at the end."
 tags: ["malware", "reverse engineering"]
-related: ["how-to-start-reverse-engineering", "reverse-engineering-tools-i-use"]
-draft: true
+related: [""]
 # Before publishing (from the draft's editor notes). Remove `draft: true` once these are done.
 # CHECK 1: "How I worked" must describe what was actually done (VM for retrieval + Stage 4 emulation, Stage 6 purely static).
 # CHECK 2: AS215540 / GLOBAL CONNECTIVITY SOLUTIONS LLP / Moscow / AbuseIPDB on 93.94.52.5 came from Part 1 notes, not re-checked.
@@ -17,11 +16,14 @@ draft: true
 ---
 
 > [!CAUTION]
-> Everything below is live malware infrastructure. Links marked **unsafe** go to the real malicious sites and only open after a warning. Don't open them outside an isolated VM, and don't run any of the commands on your real machine.
+> Everything below is live malware infrastructure. Links marked unsafe go to the real malicious sites and only open after a warning. Don't open them outside an isolated VM, and don't run any of the commands on your real machine.
+
+> [!NOTE]
+> I had Claude write this post up from my notes. Everything else is mine.
 
 ## TL;DR
 
-I was looking for a browser port of GTA V that someone made, and instead I ended up on a fake Cloudflare "verify you are human" page that wanted me to paste a command into the Windows Run box. Obviously I didn't run it, I took it apart layer by layer instead:
+I was looking for the famous browser port of GTA V that someone made, and instead I ended up on a fake Cloudflare "verify you are human" page that wanted me to paste a command into the Windows Run box. Obviously I didn't run it, I took it apart layer by layer instead:
 
 | # | Layer | Protection | How I got through |
 |---|---------------------------|--------------------------------------------------|--------------------------------------------------------|
@@ -68,6 +70,8 @@ It talks to [https://tophelmetcams.com/nfront.php](https://tophelmetcams.com/nfr
 *This isn't the exact page I got, that one is gone now, so here's a similar one from another ClickFix campaign. Same idea, this one just goes through Win+X → Terminal instead of Win+R.*
 
 This is called **ClickFix**. The victim runs the attacker's code by themselves, so there's no exploit, no download prompt and nothing for the browser to scan. Everything after that runs as `cmd.exe` and `powershell.exe` under `explorer.exe`.
+
+Source: [u/3_Seagrass - Reddit](https://www.reddit.com/r/CloudFlare/comments/1uilyoi/anyone_seen_this_verification_test_before/)
 
 ## Stage 0: the clipboard one-liner
 

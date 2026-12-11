@@ -4,6 +4,7 @@ date: "2026-03-05"
 description: "I've been learning Unreal Engine C++ for about a month. Thought making a cheat for a $5 indie UE5 game would be a good exercise. Here's how that went."
 related: ["how-to-start-game-hacking", "how-to-start-reverse-engineering", "how-i-made-repo-hax"]
 tags: ["game hacking", "unreal", "c++"]
+draft: true
 ---
 
 I've been learning Unreal Engine C++ for about a month now - school project, Bomberman3D, whole thing. At some point I thought making a cheat for a UE5 game would teach me more about how the engine actually works under the hood than following tutorials ever would.

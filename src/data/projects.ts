@@ -40,6 +40,13 @@ export const projects: Project[] = [
     github: "https://github.com/pilot2254/logging",
   },
   {
+    title: "mikelib",
+    year: 2026,
+    description: "My own C++ and x64 assembly library for Windows, a revival of an old one I wrote earlier.",
+    tags: ["C++", "Assembly", "Library"],
+    github: "https://github.com/pilot2254/mikelib",
+  },
+  {
     title: "Bomberman3D",
     year: 2026,
     description: "School project: a 3D remake of the NES Bomberman, written in UE5 C++ and Blueprints.",
@@ -81,7 +88,7 @@ export const projects: Project[] = [
     year: 2026,
     description: "Small programs written in x86 assembly.",
     tags: ["Assembly", "NASM"],
-    github: "https://github.com/michal-flaska/asm_projects",
+    github: "https://github.com/pilot2254/asm_projects",
   },
 
   // ---------------------------------------------------------------- 2025
@@ -90,7 +97,7 @@ export const projects: Project[] = [
     year: 2025,
     description: "Windows kernel driver that reads and writes the memory of any process through IOCTLs. A learning project for Windows internals.",
     tags: ["C", "WDK", "Windows Kernel"],
-    github: "https://github.com/michal-flaska/driver",
+    github: "https://github.com/pilot2254/driver",
     featured: true,
   },
   {
@@ -123,14 +130,14 @@ export const projects: Project[] = [
     year: 2025,
     description: "Windows utility that changes the MAC address of physical network adapters.",
     tags: ["C++", "Windows API"],
-    github: "https://github.com/michal-flaska/mac-spoofer",
+    github: "https://github.com/pilot2254/mac-spoofer",
   },
   {
     title: "Task Cleaner",
     year: 2025,
     description: "Watches for listed processes and kills them, for apps that keep restarting themselves.",
     tags: ["C++", "ImGui", "Windows API"],
-    github: "https://github.com/michal-flaska/task-cleaner",
+    github: "https://github.com/pilot2254/task-cleaner",
   },
   {
     title: "Message Encoder",
@@ -151,21 +158,21 @@ export const projects: Project[] = [
     year: 2025,
     description: "Minimal autoclicker on the Windows API, configured from an .ini file. No GUI, no dependencies.",
     tags: ["C++", "Windows API"],
-    github: "https://github.com/michal-flaska/autoclicker",
+    github: "https://github.com/pilot2254/autoclicker",
   },
   {
     title: "Calculator",
     year: 2025,
     description: "Configurable desktop calculator, my first Electron project.",
     tags: ["Electron", "TypeScript"],
-    github: "https://github.com/pilot2254/calculator",
+    github: "https://github.com/michal-flaska/calculator",
   },
   {
     title: "RasPI Web",
     year: 2025,
     description: "Template for self-hosting websites on a Raspberry Pi 5.",
     tags: ["Node.js", "Vite"],
-    github: "https://github.com/pilot2254/raspi5-web",
+    github: "https://github.com/pilot2254/raspi-web",
     images: img("raspi-web", "1.png", "2.png"),
   },
   {
@@ -173,8 +180,25 @@ export const projects: Project[] = [
     year: 2025,
     description: "The small programs I wrote while learning C++.",
     tags: ["C++"],
-    github: "https://github.com/michal-flaska/cpp_projects",
+    github: "https://github.com/pilot2254/cpp_projects",
     images: img("cpp_projects", "1.png", "2.png"),
+  },
+  {
+    title: "ShardDash",
+    year: 2025,
+    description:
+      "Final-year school project with RedFox Studios: a 3D platformer in Unreal Engine 5.4 inspired by Crash Bandicoot, with parkour and shard collecting. I did the game design, part of the art and the music.",
+    tags: ["Unreal Engine 5", "Blueprints", "Game Design", "Team"],
+    github: "https://github.com/redfox-studios/ShardDash",
+    link: "https://redfox-studios.github.io/ShardDash/",
+  },
+  {
+    title: "Czech Rocket Challenge 2025",
+    year: 2025,
+    description:
+      "Our RedFox Studios entry for the Czech Rocket Challenge. We designed the rocket in OpenRocket and wrote the first reports, then had to stop because of our final-year school project.",
+    tags: ["OpenRocket", "Hardware", "Team"],
+    github: "https://github.com/redfox-studios/czech-rocket-challenge-2025",
   },
 
   // ---------------------------------------------------------------- 2024
