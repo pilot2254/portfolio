@@ -3,7 +3,7 @@ import type { MarkdownHeading } from "astro";
 interface Props {
   headings: MarkdownHeading[];
 }
-const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+const items = Astro.props.headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== "footnote-label");
 ---
 
 {

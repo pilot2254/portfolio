@@ -684,3 +684,58 @@ pre.astro-code code {
   background: #e8806f1a;
   color: #f0a093;
 }
+
+/* ---------- footnotes and task lists ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.prose .footnotes {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--text-dim);
+}
+
+.prose .footnotes p {
+  margin: 0;
+}
+
+.prose sup a,
+.prose .data-footnote-backref {
+  text-decoration: none;
+  color: var(--text-dim);
+}
+
+.prose sup a::before {
+  content: "[";
+}
+
+.prose sup a::after {
+  content: "]";
+}
+
+.prose .contains-task-list {
+  list-style: none;
+  padding-left: 0.2em;
+}
+
+.prose .task-list-item input {
+  margin: 0 0.5em 0 0;
+  accent-color: var(--text-dim);
+  vertical-align: -0.1em;
+}
+
+.prose .footnotes ol {
+  margin: 0;
+}
