@@ -1,5 +1,5 @@
 ---
-title: 'From a "GTA V in your browser" link to a Chrome cookie stealer: unpacking a six-layer ClickFix chain'
+title: 'Reverse Engineering a ClickFix Malware Chain'
 date: "2026-12-11"
 description: "I was looking for the famous GTA V browser port and ended up on a fake Cloudflare check that wanted me to paste something into Win+R. So obviously I didn't, and took the whole thing apart instead. Six layers, one image stored backwards, and a Chrome cookie stealer at the end."
 tags: ["malware", "reverse engineering"]
