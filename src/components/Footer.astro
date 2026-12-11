@@ -1,0 +1,42 @@
+---
+import { site, socials } from "../data/site";
+const year = new Date().getFullYear();
+const shown = socials.filter((s) => ["GitHub", "LinkedIn", "Discord"].includes(s.name));
+---
+
+<footer class="wrap mono">
+  <a href={`mailto:${site.email}`}>{site.email}</a>
+  <span class="links">
+    {shown.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.name.toLowerCase()}</a>)}
+    <a href="/rss.xml">rss</a>
+  </span>
+  <span class="faint">© {year} {site.name}</span>
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+    border-top: 1px solid var(--line);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--text);
+  }
+
+  .links {
+    display: flex;
+    gap: 1rem;
+  }
+</style>

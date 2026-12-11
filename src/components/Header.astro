@@ -1,0 +1,67 @@
+---
+const links = [
+  { href: "/blog", label: "blog" },
+  { href: "/projects", label: "projects" },
+  { href: "/about", label: "about" },
+];
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isActive = (href: string) => path === href || path.startsWith(href + "/");
+---
+
+<header class="wrap">
+  <a href="/" class="home mono" aria-label="Home">michal flaška</a>
+  <nav aria-label="Main">
+    {
+      links.map((l) => (
+        <a href={l.href} class="mono" aria-current={isActive(l.href) ? "page" : undefined}>
+          {l.label}
+        </a>
+      ))
+    }
+  </nav>
+</header>
+
+<style>
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.6rem;
+    padding-bottom: 1.2rem;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  .home {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .home::before {
+    content: "~/";
+    color: var(--accent);
+  }
+
+  nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  nav a {
+    color: var(--text-dim);
+  }
+
+  nav a:hover,
+  nav a[aria-current="page"] {
+    color: var(--text);
+  }
+
+  nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.35em;
+  }
+</style>

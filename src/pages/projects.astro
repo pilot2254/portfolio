@@ -1,0 +1,37 @@
+---
+import Base from "../layouts/Base.astro";
+import ProjectRow from "../components/ProjectRow.astro";
+import Zoom from "../components/Zoom.astro";
+import { projects } from "../data/projects";
+
+const byYear = Map.groupBy(projects, (p) => p.year);
+const years = [...byYear.keys()].sort((a, b) => b - a);
+---
+
+<Base title="Projects" description="Things I've built: Unreal Engine games, C++ tools, Windows internals and graphics experiments.">
+  <h1>Projects</h1>
+  <p class="dim intro">
+    Games, tools, and whatever I needed to build to understand something. Most of it is C++. Everything else is on{" "}
+    <a href="https://github.com/pilot2254" target="_blank" rel="noopener">GitHub</a>.
+  </p>
+
+  {
+    years.map((year) => (
+      <section class="year">
+        <h2 class="label">{year}</h2>
+        {byYear.get(year)!.map((p) => <ProjectRow project={p} />)}
+      </section>
+    ))
+  }
+  <Zoom />
+</Base>
+
+<style>
+  .intro {
+    margin: 0.75rem 0 3rem;
+  }
+
+  .year + .year {
+    margin-top: 3rem;
+  }
+</style>
