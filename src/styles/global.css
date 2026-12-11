@@ -386,8 +386,36 @@ h4 {
 }
 
 /* heading anchors */
-.prose :is(h2, h3) {
+.prose :is(h2, h3, h4) {
+  position: relative;
   scroll-margin-top: 1.5rem;
+}
+
+.prose .anchor {
+  margin-left: 0.4em;
+  text-decoration: none;
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.prose .anchor::before {
+  content: "#";
+}
+
+.prose :is(h2, h3, h4):hover .anchor,
+.prose .anchor:focus-visible {
+  opacity: 1;
+}
+
+.prose .anchor:hover {
+  color: var(--text);
+}
+
+@media (hover: none) {
+  .prose .anchor {
+    opacity: 0.6;
+  }
 }
 
 /* image zoom */

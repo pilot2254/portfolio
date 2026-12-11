@@ -1,0 +1,144 @@
+---
+import type { MarkdownHeading } from "astro";
+interface Props {
+  headings: MarkdownHeading[];
+}
+const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length >= 3 && (
+    <>
+      <details class="toc-inline" data-pagefind-ignore>
+        <summary>Contents</summary>
+        <ol>
+          {items.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+
+      <nav class="toc-side" aria-label="Contents" data-pagefind-ignore>
+        <p class="faint">Contents</p>
+        <ol>
+          {items.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.slug}`} data-toc={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </>
+  )
+}
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li.d3 {
+    padding-left: 0.9rem;
+  }
+
+  a {
+    text-decoration: none;
+    color: var(--text-dim);
+  }
+
+  a:hover {
+    color: var(--text);
+  }
+
+  /* narrow screens: a collapsible box above the post */
+  .toc-inline {
+    margin-bottom: 2.25rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .toc-inline summary {
+    cursor: pointer;
+    color: var(--text-dim);
+  }
+
+  .toc-inline[open] summary {
+    margin-bottom: 0.5rem;
+  }
+
+  .toc-inline li {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+
+  /* wide screens: pinned next to the text */
+  .toc-side {
+    display: none;
+  }
+
+  @media (min-width: 1240px) {
+    .toc-inline {
+      display: none;
+    }
+
+    .toc-side {
+      display: block;
+      position: fixed;
+      top: 6.5rem;
+      left: calc(50% + var(--measure) / 2 + 1.5rem);
+      width: 14rem;
+      max-height: calc(100dvh - 9rem);
+      overflow-y: auto;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .toc-side p {
+      margin: 0 0 0.6rem;
+    }
+
+    .toc-side li {
+      padding: 0.25rem 0 0.25rem 0.75rem;
+      border-left: 1px solid var(--line);
+    }
+
+    .toc-side li.d3 {
+      padding-left: 1.5rem;
+    }
+
+    .toc-side li:has(a.active) {
+      border-left-color: var(--text);
+    }
+
+    .toc-side a.active {
+      color: var(--text);
+    }
+  }
+</style>
+
+<script>
+  // highlight the section being read
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>("a[data-toc]").forEach((a) => links.set(a.dataset.toc!, a));
+  if (links.size) {
+    const headings = [...links.keys()].map((id) => document.getElementById(id)).filter((h): h is HTMLElement => !!h);
+    const update = () => {
+      let current = headings[0];
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top < 140) current = h;
+        else break;
+      }
+      links.forEach((a, id) => a.classList.toggle("active", id === current?.id));
+    };
+    addEventListener("scroll", update, { passive: true });
+    update();
+  }
+</script>

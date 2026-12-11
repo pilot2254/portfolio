@@ -7,6 +7,9 @@ export const site = {
     "Michal Flaška: game developer and reverse engineer from Slovakia. C++, Unreal Engine, and malware analysis write-ups.",
   location: "Slovakia",
   // same picture as on GitHub, so it stays in sync
+  // Cloudflare Web Analytics token (dashboard → Analytics & Logs → Web Analytics → your site → JS snippet).
+  // Empty = no analytics script. It's cookie-free, so no cookie banner needed.
+  cfAnalyticsToken: "",
   avatar: "https://avatars.githubusercontent.com/u/109202734?s=240&v=4",
 };
 

@@ -5,6 +5,7 @@ import sitemap from "@astrojs/sitemap";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { remarkCallouts } from "./src/lib/remark-callouts.mjs";
+import { rehypeHeadingAnchors } from "./src/lib/rehype-heading-anchors.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 
 // posts with `unlisted: true` stay out of the sitemap
@@ -20,7 +21,7 @@ export default defineConfig({
     shikiConfig: { theme: "one-dark-pro", wrap: false },
     processor: unified({
       remarkPlugins: [remarkMath, remarkCallouts],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, rehypeHeadingAnchors],
     }),
   },
 });

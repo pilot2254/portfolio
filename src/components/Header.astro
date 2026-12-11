@@ -3,6 +3,7 @@ const links = [
   { href: "/blog", label: "Blog" },
   { href: "/projects", label: "Projects" },
   { href: "/about", label: "About" },
+  { href: "/search", label: "Search" },
 ];
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isActive = (href: string) => path === href || path.startsWith(href + "/");
@@ -21,6 +22,17 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
   </nav>
 </header>
 
+<script>
+  // press "/" anywhere to jump to search
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
+    e.preventDefault();
+    location.href = "/search";
+  });
+</script>
+
 <style>
   header {
     display: flex;
@@ -37,7 +49,17 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
 
   .home {
     color: var(--text);
-    font-weight: 600;
+    font-weight: 600;    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    header {
+      flex-wrap: wrap;
+    }
+
+    nav {
+      gap: 1rem;
+    }
   }
 
   nav {
