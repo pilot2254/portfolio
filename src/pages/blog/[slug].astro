@@ -4,6 +4,7 @@ import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import PostList from "../../components/PostList.astro";
 import Toc from "../../components/Toc.astro";
+import CodeBlocks from "../../components/CodeBlocks.astro";
 import { getAllPosts, getListedPosts, readingTime, formatDate, type Post } from "../../lib/posts";
 
 export async function getStaticPaths() {
@@ -64,6 +65,7 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
       <Content />
     </div>
   </article>
+  <CodeBlocks />
 
   {
     related.length > 0 && (
@@ -126,24 +128,6 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
 </style>
 
 <script>
-  // copy buttons on code blocks
-  document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
-    const wrap = document.createElement("div");
-    wrap.className = "code-wrap";
-    pre.replaceWith(wrap);
-    wrap.append(pre);
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "copy-btn";
-    btn.textContent = "copy";
-    btn.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
-      btn.textContent = "copied";
-      setTimeout(() => (btn.textContent = "copy"), 1200);
-    });
-    wrap.append(btn);
-  });
-
   // clicking a heading's # copies the link to that section
   document.querySelectorAll<HTMLAnchorElement>(".prose .anchor").forEach((a) => {
     a.addEventListener("click", () => {

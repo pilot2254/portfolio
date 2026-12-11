@@ -6,6 +6,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { remarkCallouts } from "./src/lib/remark-callouts.mjs";
 import { rehypeHeadingAnchors } from "./src/lib/rehype-heading-anchors.mjs";
+import { remarkCodeTitles, shikiTitle } from "./src/lib/code-titles.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 
 // posts with `unlisted: true` stay out of the sitemap
@@ -18,9 +19,9 @@ export default defineConfig({
   trailingSlash: "ignore",
   integrations: [sitemap({ filter: (page) => !unlisted.some((u) => page.endsWith(u)) })],
   markdown: {
-    shikiConfig: { theme: "one-dark-pro", wrap: false },
+    shikiConfig: { theme: "one-dark-pro", wrap: false, transformers: [shikiTitle] },
     processor: unified({
-      remarkPlugins: [remarkMath, remarkCallouts],
+      remarkPlugins: [remarkMath, remarkCallouts, remarkCodeTitles],
       rehypePlugins: [rehypeKatex, rehypeHeadingAnchors],
     }),
   },

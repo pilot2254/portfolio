@@ -139,8 +139,8 @@ h4 {
   color: var(--text-dim);
   background: var(--bg-raised);
   border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.05em 0.6em;
+  border-radius: 4px;
+  padding: 0.05em 0.5em;
 }
 
 /* ---------- post list (blog index, home) ---------- */
@@ -307,46 +307,206 @@ h4 {
   padding: 0.08em 0.35em;
 }
 
-.prose pre {
-  position: relative;
+/* ---------- code blocks ---------- */
+
+pre.astro-code {
   font-family: var(--mono);
   font-size: 0.8rem;
   line-height: 1.6;
   background: var(--bg-code) !important;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  margin: 0;
   padding: 1em 1.1em;
   overflow-x: auto;
   tab-size: 4;
 }
 
-.prose pre code {
+pre.astro-code code {
   font-family: inherit;
 }
 
-.copy-btn {
-  position: absolute;
-  top: 0.4em;
-  right: 0.5em;
-  font-family: var(--sans);
-  font-size: 0.72rem;
-  color: var(--text-dim);
-  background: var(--bg-raised);
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
-  padding: 0.15em 0.5em;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s;
+/* before the script runs (or without JS) */
+.prose > pre.astro-code {
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
 
-.code-wrap {
+.code-block {
   position: relative;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--bg-code);
 }
 
-.code-wrap:hover .copy-btn,
-.copy-btn:focus-visible {
-  opacity: 1;
+.code-bar,
+.code-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.9rem;
+  background: var(--bg-raised);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.code-bar {
+  border-bottom: 1px solid var(--line);
+}
+
+.code-foot {
+  justify-content: flex-end;
+  gap: 0.4rem;
+  border-top: 1px solid var(--line);
+}
+
+.code-name {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.code-btn {
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  padding: 0.1em 0.55em;
+  cursor: pointer;
+}
+
+.code-btn:hover {
+  color: var(--text);
+  background: var(--line);
+}
+
+.code-block.is-collapsed pre {
+  position: relative;
+  max-height: 18rem;
+  overflow: hidden !important; /* beats shiki's inline overflow-x */
+}
+
+.code-block.is-collapsed pre::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5rem;
+  background: linear-gradient(transparent, var(--bg-code));
+  pointer-events: none;
+}
+
+/* side panel for long code */
+:root {
+  --panel-w: min(640px, 48vw);
+}
+
+.code-panel {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--panel-w);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-code);
+  border-left: 1px solid var(--line-strong);
+}
+
+.code-panel[hidden] {
+  display: none;
+}
+
+.code-panel .code-bar {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.panel-body {
+  flex: 1;
+  overflow: auto;
+}
+
+.panel-body pre.astro-code {
+  min-height: 100%;
+  overflow: visible !important;
+  width: max-content;
+  min-width: 100%;
+}
+
+.panel-body pre code {
+  counter-reset: line;
+}
+
+.panel-body .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 3.5ch;
+  margin-right: 1.5ch;
+  text-align: right;
+  color: var(--text-faint);
+  opacity: 0.6;
+  user-select: none;
+}
+
+.panel-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 1;
+}
+
+.panel-resize:hover,
+.resizing .panel-resize {
+  background: var(--line-strong);
+}
+
+.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* make room for the panel so the post stays readable next to it */
+@media (min-width: 900px) {
+  html.panel-open body {
+    padding-right: var(--panel-w);
+  }
+
+  html.panel-open .toc-side {
+    display: none !important;
+  }
+}
+
+@media (max-width: 899px) {
+  .code-panel {
+    width: 100%;
+    border-left: 0;
+  }
+
+  .panel-resize {
+    display: none;
+  }
+
+  html.panel-open {
+    overflow: hidden;
+  }
 }
 
 /* callouts: > [!NOTE] etc. */
