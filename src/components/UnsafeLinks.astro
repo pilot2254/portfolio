@@ -1,0 +1,49 @@
+---
+// Confirmation dialog for links marked "unsafe" in posts (see src/lib/rehype-unsafe-links.mjs).
+---
+
+<dialog id="unsafe-dialog" class="unsafe-dialog" aria-labelledby="unsafe-heading">
+  <form method="dialog">
+    <p class="unsafe-kicker">Unsafe link</p>
+    <h2 id="unsafe-heading">This link points to something potentially malicious.</h2>
+    <p id="unsafe-reason" class="dim"></p>
+    <code id="unsafe-url" class="unsafe-url"></code>
+    <p class="dim small">
+      Only open it in an isolated analysis environment (a VM without your accounts, files or network shares). Don't run
+      anything you download from it on a real machine.
+    </p>
+    <div class="unsafe-actions">
+      <button value="cancel" class="code-btn" autofocus>Go back</button>
+      <button value="open" class="code-btn danger">Open anyway</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  let pending = "";
+
+  document.addEventListener("astro:page-load", () => {
+    const dialog = document.getElementById("unsafe-dialog") as HTMLDialogElement | null;
+    if (!dialog) return;
+
+    dialog.addEventListener("close", () => {
+      if (dialog.returnValue === "open" && pending) {
+        window.open(pending, "_blank", "noopener,noreferrer");
+      }
+      pending = "";
+    });
+
+    document.querySelectorAll<HTMLAnchorElement>("a.unsafe-link").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        pending = a.href;
+        document.getElementById("unsafe-url")!.textContent = a.href;
+        const reason = document.getElementById("unsafe-reason")!;
+        reason.textContent = a.dataset.unsafe ?? "";
+        reason.hidden = !a.dataset.unsafe;
+        dialog.returnValue = "";
+        dialog.showModal();
+      });
+    });
+  });
+</script>

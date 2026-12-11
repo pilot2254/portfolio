@@ -7,8 +7,8 @@ export const site = {
     "Michal Flaška: game developer and reverse engineer from Slovakia. C++, Unreal Engine, and malware analysis write-ups.",
   location: "Slovakia",
   // same picture as on GitHub, so it stays in sync
-  // Cloudflare Web Analytics token (dashboard → Analytics & Logs → Web Analytics → your site → JS snippet).
-  // Empty = no analytics script. It's cookie-free, so no cookie banner needed.
+  // Analytics is injected by Cloudflare itself (Web Analytics → "Enable" = automatic), so this stays empty.
+  // Only fill it in if you switch Cloudflare to "Enable with JS Snippet installation"; never both, or visits count twice.
   cfAnalyticsToken: "",
   avatar: "https://avatars.githubusercontent.com/u/109202734?s=240&v=4",
 };

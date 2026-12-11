@@ -23,13 +23,15 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
 </header>
 
 <script>
+  import { navigate } from "astro:transitions/client";
+
   // press "/" anywhere to jump to search
   document.addEventListener("keydown", (e) => {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target as HTMLElement;
     if (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
     e.preventDefault();
-    location.href = "/search";
+    navigate("/search");
   });
 </script>
 

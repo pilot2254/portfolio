@@ -87,9 +87,9 @@ import Base from "../layouts/Base.astro";
     debouncedSearch: (q: string) => Promise<{ results: { data: () => Promise<Result> }[] } | null>;
   };
 
-  const input = document.getElementById("q") as HTMLInputElement;
-  const status = document.getElementById("status")!;
-  const list = document.getElementById("results")!;
+  let input: HTMLInputElement;
+  let status: HTMLElement;
+  let list: HTMLElement;
 
   let pagefind: Pagefind | null = null;
   async function load() {
@@ -110,7 +110,7 @@ import Base from "../layouts/Base.astro";
     const params = new URLSearchParams(location.search);
     if (q) params.set("q", q);
     else params.delete("q");
-    history.replaceState(null, "", params.size ? `?${params}` : location.pathname);
+    history.replaceState(history.state, "", params.size ? `?${params}` : location.pathname);
 
     if (!q.trim()) {
       list.innerHTML = "";
@@ -129,11 +129,19 @@ import Base from "../layouts/Base.astro";
       .join("");
   }
 
-  input.closest("form")!.addEventListener("submit", (e) => e.preventDefault());
-  input.addEventListener("input", () => run(input.value));
-  const initial = new URLSearchParams(location.search).get("q");
-  if (initial) {
-    input.value = initial;
-    run(initial);
-  }
+  document.addEventListener("astro:page-load", () => {
+    const q = document.getElementById("q") as HTMLInputElement | null;
+    if (!q) return;
+    input = q;
+    status = document.getElementById("status")!;
+    list = document.getElementById("results")!;
+    input.closest("form")!.addEventListener("submit", (e) => e.preventDefault());
+    input.addEventListener("input", () => run(input.value));
+    input.focus();
+    const initial = new URLSearchParams(location.search).get("q");
+    if (initial) {
+      input.value = initial;
+      run(initial);
+    }
+  });
 </script>

@@ -126,9 +126,13 @@ const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3)
 
 <script>
   // highlight the section being read
-  const links = new Map<string, HTMLAnchorElement>();
-  document.querySelectorAll<HTMLAnchorElement>("a[data-toc]").forEach((a) => links.set(a.dataset.toc!, a));
-  if (links.size) {
+  let stop: AbortController | null = null;
+  document.addEventListener("astro:page-load", () => {
+    stop?.abort();
+    const links = new Map<string, HTMLAnchorElement>();
+    document.querySelectorAll<HTMLAnchorElement>("a[data-toc]").forEach((a) => links.set(a.dataset.toc!, a));
+    if (!links.size) return;
+    stop = new AbortController();
     const headings = [...links.keys()].map((id) => document.getElementById(id)).filter((h): h is HTMLElement => !!h);
     const update = () => {
       let current = headings[0];
@@ -138,7 +142,7 @@ const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3)
       }
       links.forEach((a, id) => a.classList.toggle("active", id === current?.id));
     };
-    addEventListener("scroll", update, { passive: true });
+    addEventListener("scroll", update, { passive: true, signal: stop.signal });
     update();
-  }
+  });
 </script>

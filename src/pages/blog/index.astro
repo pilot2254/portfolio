@@ -82,20 +82,22 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 </style>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>(".filter button");
-  buttons.forEach((btn) =>
-    btn.addEventListener("click", () => {
-      const tag = btn.dataset.tag ?? "";
-      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      document.querySelectorAll<HTMLElement>("[data-year]").forEach((section) => {
-        let shown = 0;
-        section.querySelectorAll<HTMLElement>("li[data-tags]").forEach((li) => {
-          const match = !tag || li.dataset.tags!.split("|").includes(tag);
-          li.hidden = !match;
-          if (match) shown++;
+  document.addEventListener("astro:page-load", () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>(".filter button");
+    buttons.forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const tag = btn.dataset.tag ?? "";
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        document.querySelectorAll<HTMLElement>("[data-year]").forEach((section) => {
+          let shown = 0;
+          section.querySelectorAll<HTMLElement>("li[data-tags]").forEach((li) => {
+            const match = !tag || li.dataset.tags!.split("|").includes(tag);
+            li.hidden = !match;
+            if (match) shown++;
+          });
+          section.hidden = shown === 0;
         });
-        section.hidden = shown === 0;
-      });
-    }),
-  );
+      }),
+    );
+  });
 </script>

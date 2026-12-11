@@ -5,6 +5,7 @@ import Base from "../../layouts/Base.astro";
 import PostList from "../../components/PostList.astro";
 import Toc from "../../components/Toc.astro";
 import CodeBlocks from "../../components/CodeBlocks.astro";
+import UnsafeLinks from "../../components/UnsafeLinks.astro";
 import { getAllPosts, getListedPosts, readingTime, formatDate, type Post } from "../../lib/posts";
 
 export async function getStaticPaths() {
@@ -66,6 +67,7 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
     </div>
   </article>
   <CodeBlocks />
+  <UnsafeLinks />
 
   {
     related.length > 0 && (
@@ -128,24 +130,20 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
 </style>
 
 <script>
-  // clicking a heading's # copies the link to that section
-  document.querySelectorAll<HTMLAnchorElement>(".prose .anchor").forEach((a) => {
-    a.addEventListener("click", () => {
-      navigator.clipboard?.writeText(a.href).catch(() => {});
-    });
-  });
+  import { openZoom } from "../../lib/zoom";
 
-  // click an image to see it full size
-  document.querySelectorAll<HTMLImageElement>(".prose img").forEach((img) => {
-    img.addEventListener("click", () => {
-      const overlay = document.createElement("div");
-      overlay.className = "zoom";
-      const big = img.cloneNode() as HTMLImageElement;
-      overlay.append(big);
-      const close = () => overlay.remove();
-      overlay.addEventListener("click", close);
-      document.addEventListener("keydown", (e) => e.key === "Escape" && close(), { once: true });
-      document.body.append(overlay);
+  // runs on first load and after every client-side page switch
+  document.addEventListener("astro:page-load", () => {
+    // clicking a heading's # copies the link to that section
+    document.querySelectorAll<HTMLAnchorElement>(".prose .anchor").forEach((a) => {
+      a.addEventListener("click", () => {
+        navigator.clipboard?.writeText(a.href).catch(() => {});
+      });
+    });
+
+    // click an image to see it full size
+    document.querySelectorAll<HTMLImageElement>(".prose img").forEach((img) => {
+      img.addEventListener("click", () => openZoom(img.currentSrc || img.src, img.alt));
     });
   });
 </script>

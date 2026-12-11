@@ -29,6 +29,16 @@ draft: false                                    # true = only shows up in `npm r
 
 Supported: GitHub-style callouts (`> [!NOTE]`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`),
 code blocks with highlighting and a copy button, `$math$` / `$$math$$` via KaTeX, raw HTML (YouTube iframes etc).
+Code block file names: ` ```cpp:main.cpp ` or ` ```cpp title="main.cpp" `. Blocks over 50 lines collapse and can open in a side panel.
+
+Unsafe links (malware samples, C2 panels, phishing pages): add the title `"unsafe"`, optionally with a reason.
+They get a warning style and only open after a confirmation dialog.
+
+```md
+[the sample](https://bazaar.abuse.ch/sample/... "unsafe")
+[the panel](https://evil.example "unsafe: live C2 server")
+```
+
 Images go in `public/images/blog/<post-slug>/` and are referenced as `/images/blog/<post-slug>/file.png`.
 A link-preview image is generated for every post automatically.
 

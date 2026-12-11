@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { site } from "../data/site";
@@ -31,6 +33,10 @@ const image = new URL(ogImage, Astro.site);
     <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#0f0f0f" />
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-mono" />
+    <link rel="preconnect" href="https://avatars.githubusercontent.com" />
+    <ClientRouter fallback="swap" />
     {noindex && <meta name="robots" content="noindex" />}
 
     <meta property="og:type" content={type} />
@@ -44,6 +50,16 @@ const image = new URL(ogImage, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@pilot2254" />
     <slot name="head" />
+    {
+      site.cfAnalyticsToken && import.meta.env.PROD && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: site.cfAnalyticsToken, spa: true })}
+        />
+      )
+    }
   </head>
   <body>
     <Header />
@@ -51,16 +67,6 @@ const image = new URL(ogImage, Astro.site);
       <slot />
     </main>
     <Footer />
-    {
-      site.cfAnalyticsToken && import.meta.env.PROD && (
-        <script
-          is:inline
-          defer
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon={JSON.stringify({ token: site.cfAnalyticsToken })}
-        />
-      )
-    }
   </body>
 </html>
 
