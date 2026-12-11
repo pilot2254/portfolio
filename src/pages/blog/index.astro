@@ -1,0 +1,103 @@
+---
+import Base from "../../layouts/Base.astro";
+import PostList from "../../components/PostList.astro";
+import { getListedPosts } from "../../lib/posts";
+
+const posts = await getListedPosts();
+const byYear = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+
+<Base title="Blog" description="Write-ups on reverse engineering, malware, game hacking, C++ and Unreal Engine.">
+  <h1>Blog</h1>
+  <p class="dim intro">
+    Reverse engineering, malware, game internals, C++ and Unreal. Written the way I talk. There's an <a href="/rss.xml">RSS feed</a>.
+  </p>
+
+  <div class="filter" role="group" aria-label="Filter by tag">
+    <button type="button" data-tag="" aria-pressed="true">all</button>
+    {tags.map((t) => <button type="button" data-tag={t} aria-pressed="false">{t}</button>)}
+  </div>
+
+  {
+    [...byYear].map(([year, list]) => (
+      <section class="year" data-year>
+        <h2 class="label">{year}</h2>
+        <ul class="post-list">
+          {list.map((p) => (
+            <li data-tags={p.data.tags.join("|")}>
+              <a href={`/blog/${p.id}/`}>
+                <time datetime={p.data.date.toISOString()}>{p.data.date.toISOString().slice(5, 10)}</time>
+                <span class="post-title">{p.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .intro {
+    margin: 0.75rem 0 2rem;
+  }
+
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .filter button {
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.15em 0.75em;
+    cursor: pointer;
+  }
+
+  .filter button:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+
+  .filter button[aria-pressed="true"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+
+  .year + .year {
+    margin-top: 2.5rem;
+  }
+
+  .year .post-list a {
+    grid-template-columns: 3.5rem 1fr;
+  }
+</style>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>(".filter button");
+    buttons.forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const tag = btn.dataset.tag ?? "";
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        document.querySelectorAll<HTMLElement>("[data-year]").forEach((section) => {
+          let shown = 0;
+          section.querySelectorAll<HTMLElement>("li[data-tags]").forEach((li) => {
+            const match = !tag || li.dataset.tags!.split("|").includes(tag);
+            li.hidden = !match;
+            if (match) shown++;
+          });
+          section.hidden = shown === 0;
+        });
+      }),
+    );
+  });
+</script>

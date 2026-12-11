@@ -1,0 +1,165 @@
+---
+// Wraps every code block in a post with a header (file name / language, copy).
+// Blocks longer than LONG_LINES collapse to a preview and can be expanded
+// inline or opened in a resizable side panel (fullscreen on phones).
+---
+
+<aside class="code-panel" id="code-panel" hidden aria-label="Code panel">
+  <div class="panel-resize" aria-hidden="true"></div>
+  <div class="code-bar">
+    <span class="code-name" id="panel-title"></span>
+    <span class="code-actions">
+      <button type="button" class="code-btn" id="panel-copy">Copy</button>
+      <button type="button" class="code-btn" id="panel-close" aria-label="Close panel">Close</button>
+    </span>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+</aside>
+
+<script>
+  const LONG_LINES = 50;
+  const PANEL_WIDTH_KEY = "code-panel-width";
+  const root = document.documentElement;
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+
+  const button = (label: string) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "code-btn";
+    b.textContent = label;
+    return b;
+  };
+
+  const copyText = async (btn: HTMLButtonElement, text: string) => {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = "Copied";
+    setTimeout(() => (btn.textContent = "Copy"), 1200);
+  };
+
+  const codeOf = (pre: HTMLPreElement) => (pre.querySelector("code") ?? pre).textContent ?? "";
+
+  // ---------- side panel ----------
+  let panelText = "";
+  let opener: HTMLElement | null = null;
+
+  function openPanel(pre: HTMLPreElement, name: string, from: HTMLElement) {
+    const panel = $("code-panel");
+    const body = $("panel-body");
+    if (!panel || !body) return;
+    const clone = pre.cloneNode(true) as HTMLPreElement;
+    clone.removeAttribute("tabindex");
+    body.replaceChildren(clone);
+    $("panel-title")!.textContent = name;
+    panelText = codeOf(pre);
+    opener = from;
+    panel.hidden = false;
+    root.classList.add("panel-open");
+    body.scrollTop = 0;
+    $<HTMLButtonElement>("panel-close")?.focus();
+  }
+
+  function closePanel(restoreFocus = true) {
+    root.classList.remove("panel-open");
+    const panel = $("code-panel");
+    if (!panel || panel.hidden) return;
+    panel.hidden = true;
+    $("panel-body")?.replaceChildren();
+    if (restoreFocus) opener?.focus();
+  }
+
+  // these live for the whole visit, not per page
+  document.addEventListener("keydown", (e) => e.key === "Escape" && closePanel());
+  document.addEventListener("astro:before-swap", () => closePanel(false));
+
+  const savedWidth = Number(localStorage.getItem(PANEL_WIDTH_KEY));
+  if (savedWidth) root.style.setProperty("--panel-w", `${savedWidth}px`);
+
+  function setupPanel() {
+    const panel = $("code-panel");
+    if (!panel || panel.dataset.ready) return;
+    panel.dataset.ready = "1";
+
+    const copy = $<HTMLButtonElement>("panel-copy")!;
+    copy.addEventListener("click", () => copyText(copy, panelText));
+    $("panel-close")!.addEventListener("click", () => closePanel());
+
+    // drag the left edge to resize
+    panel.querySelector(".panel-resize")!.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      const move = (m: PointerEvent) => {
+        const w = Math.min(Math.max(innerWidth - m.clientX, 320), innerWidth - 360);
+        root.style.setProperty("--panel-w", `${w}px`);
+      };
+      const up = () => {
+        document.body.classList.remove("resizing");
+        removeEventListener("pointermove", move);
+        removeEventListener("pointerup", up);
+        localStorage.setItem(PANEL_WIDTH_KEY, String(panel.getBoundingClientRect().width));
+      };
+      document.body.classList.add("resizing");
+      addEventListener("pointermove", move);
+      addEventListener("pointerup", up);
+    });
+  }
+
+  // ---------- code blocks in the post ----------
+  function setupBlocks() {
+    document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
+      if (pre.parentElement?.classList.contains("code-block")) return;
+      const lines = codeOf(pre).replace(/\n$/, "").split("\n").length;
+      const lang = pre.dataset.language && pre.dataset.language !== "plaintext" ? pre.dataset.language : "";
+      const name = pre.dataset.title ?? lang;
+      const isLong = lines > LONG_LINES;
+
+      const block = document.createElement("div");
+      block.className = "code-block" + (isLong ? " is-long is-collapsed" : "");
+      pre.replaceWith(block);
+
+      const bar = document.createElement("div");
+      bar.className = "code-bar";
+      const label = document.createElement("span");
+      label.className = "code-name";
+      label.textContent = name || "code";
+      if (pre.dataset.title && lang) {
+        const l = document.createElement("span");
+        l.className = "faint";
+        l.textContent = ` ${lang}`;
+        label.append(l);
+      }
+      const actions = document.createElement("span");
+      actions.className = "code-actions";
+      if (isLong) {
+        const count = document.createElement("span");
+        count.className = "faint";
+        count.textContent = `${lines} lines`;
+        actions.append(count);
+      }
+      const copy = button("Copy");
+      copy.addEventListener("click", () => copyText(copy, codeOf(pre)));
+      actions.append(copy);
+      bar.append(label, actions);
+      block.append(bar, pre);
+
+      if (isLong) {
+        const foot = document.createElement("div");
+        foot.className = "code-foot";
+        const expand = button("Expand");
+        expand.addEventListener("click", () => {
+          const collapsed = block.classList.toggle("is-collapsed");
+          expand.textContent = collapsed ? "Expand" : "Collapse";
+          if (collapsed) block.scrollIntoView({ block: "nearest" });
+        });
+        const open = button("Open in panel");
+        open.addEventListener("click", () => openPanel(pre, name || "code", open));
+        foot.append(expand, open);
+        block.append(foot);
+      }
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    setupPanel();
+    setupBlocks();
+  });
+</script>
