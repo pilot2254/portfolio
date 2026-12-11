@@ -328,6 +328,12 @@ h4 {
   padding: 0.08em 0.35em;
   overflow-wrap: anywhere; /* long hashes and keys wrap instead of widening the page */
 }
+/* in tables, keep offsets and hashes whole: the table scrolls sideways in its own box instead */
+.prose td code,
+.prose th code {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
 
 /* ---------- code blocks ---------- */
 
