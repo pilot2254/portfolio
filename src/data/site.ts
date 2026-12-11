@@ -5,6 +5,8 @@ export const site = {
   email: "hi@michal-flaska.cc",
   description: "Michal Flaška: game developer and reverse engineer from Slovakia. C++, Unreal Engine, and malware analysis write-ups.",
   location: "Slovakia",
+  // YYYY-MM-DD. The about page works out the age from this, at build time and again in the browser.
+  birthday: "2009-08-10",
   // same picture as on GitHub, so it stays in sync
   // Analytics is injected by Cloudflare itself (Web Analytics → "Enable" = automatic), so this stays empty.
   // Only fill it in if you switch Cloudflare to "Enable with JS Snippet installation"; never both, or visits count twice.
