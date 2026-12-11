@@ -1,0 +1,147 @@
+---
+// Wraps every code block in a post with a header (file name / language, copy).
+// Blocks longer than LONG_LINES collapse to a preview and can be expanded
+// inline or opened in a resizable side panel (fullscreen on phones).
+---
+
+<aside class="code-panel" id="code-panel" hidden aria-label="Code panel">
+  <div class="panel-resize" aria-hidden="true"></div>
+  <div class="code-bar">
+    <span class="code-name" id="panel-title"></span>
+    <span class="code-actions">
+      <button type="button" class="code-btn" id="panel-copy">Copy</button>
+      <button type="button" class="code-btn" id="panel-close" aria-label="Close panel">Close</button>
+    </span>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+</aside>
+
+<script>
+  const LONG_LINES = 50;
+  const PANEL_WIDTH_KEY = "code-panel-width";
+
+  const panel = document.getElementById("code-panel")!;
+  const panelBody = document.getElementById("panel-body")!;
+  const panelTitle = document.getElementById("panel-title")!;
+  const panelCopy = document.getElementById("panel-copy") as HTMLButtonElement;
+  const root = document.documentElement;
+
+  const button = (label: string) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "code-btn";
+    b.textContent = label;
+    return b;
+  };
+
+  const copyText = async (btn: HTMLButtonElement, text: string) => {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = "Copied";
+    setTimeout(() => (btn.textContent = "Copy"), 1200);
+  };
+
+  const codeOf = (pre: HTMLPreElement) => (pre.querySelector("code") ?? pre).textContent ?? "";
+
+  // ---------- side panel ----------
+  let panelText = "";
+  let opener: HTMLElement | null = null;
+
+  const savedWidth = Number(localStorage.getItem(PANEL_WIDTH_KEY));
+  if (savedWidth) root.style.setProperty("--panel-w", `${savedWidth}px`);
+
+  function openPanel(pre: HTMLPreElement, name: string, from: HTMLElement) {
+    const clone = pre.cloneNode(true) as HTMLPreElement;
+    clone.removeAttribute("tabindex");
+    panelBody.replaceChildren(clone);
+    panelTitle.textContent = name;
+    panelText = codeOf(pre);
+    opener = from;
+    panel.hidden = false;
+    root.classList.add("panel-open");
+    panelBody.scrollTop = 0;
+    (document.getElementById("panel-close") as HTMLButtonElement).focus();
+  }
+
+  function closePanel() {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    root.classList.remove("panel-open");
+    panelBody.replaceChildren();
+    opener?.focus();
+  }
+
+  panelCopy.addEventListener("click", () => copyText(panelCopy, panelText));
+  document.getElementById("panel-close")!.addEventListener("click", closePanel);
+  document.addEventListener("keydown", (e) => e.key === "Escape" && closePanel());
+
+  // drag the left edge to resize
+  panel.querySelector(".panel-resize")!.addEventListener("pointerdown", (e) => {
+    const ev = e as PointerEvent;
+    ev.preventDefault();
+    const move = (m: PointerEvent) => {
+      const w = Math.min(Math.max(innerWidth - m.clientX, 320), innerWidth - 360);
+      root.style.setProperty("--panel-w", `${w}px`);
+    };
+    const up = () => {
+      document.body.classList.remove("resizing");
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", up);
+      localStorage.setItem(PANEL_WIDTH_KEY, String(panel.getBoundingClientRect().width));
+    };
+    document.body.classList.add("resizing");
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+  });
+
+  // ---------- code blocks in the post ----------
+  document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
+    const lines = codeOf(pre).replace(/\n$/, "").split("\n").length;
+    const lang = pre.dataset.language && pre.dataset.language !== "plaintext" ? pre.dataset.language : "";
+    const name = pre.dataset.title ?? lang ?? "";
+    const isLong = lines > LONG_LINES;
+
+    const block = document.createElement("div");
+    block.className = "code-block" + (isLong ? " is-long is-collapsed" : "");
+    pre.replaceWith(block);
+
+    const bar = document.createElement("div");
+    bar.className = "code-bar";
+    const label = document.createElement("span");
+    label.className = "code-name";
+    label.textContent = name || "code";
+    if (pre.dataset.title && lang) {
+      const l = document.createElement("span");
+      l.className = "faint";
+      l.textContent = ` ${lang}`;
+      label.append(l);
+    }
+    const actions = document.createElement("span");
+    actions.className = "code-actions";
+    if (isLong) {
+      const count = document.createElement("span");
+      count.className = "faint";
+      count.textContent = `${lines} lines`;
+      actions.append(count);
+    }
+    const copy = button("Copy");
+    copy.addEventListener("click", () => copyText(copy, codeOf(pre)));
+    actions.append(copy);
+    bar.append(label, actions);
+    block.append(bar, pre);
+
+    if (isLong) {
+      const foot = document.createElement("div");
+      foot.className = "code-foot";
+      const expand = button("Expand");
+      expand.addEventListener("click", () => {
+        const collapsed = block.classList.toggle("is-collapsed");
+        expand.textContent = collapsed ? "Expand" : "Collapse";
+        if (collapsed) block.scrollIntoView({ block: "nearest" });
+      });
+      const open = button("Open in panel");
+      open.addEventListener("click", () => openPanel(pre, name || "code", open));
+      foot.append(expand, open);
+      block.append(foot);
+    }
+  });
+</script>

@@ -1,0 +1,23 @@
+<script>
+  // screenshots open full size in an overlay instead of a new tab
+  document.querySelectorAll<HTMLAnchorElement>("a[data-zoom]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const overlay = document.createElement("div");
+      overlay.className = "zoom";
+      const img = document.createElement("img");
+      img.src = a.href;
+      img.alt = a.querySelector("img")?.alt ?? "";
+      overlay.append(img);
+      const close = () => {
+        overlay.remove();
+        document.removeEventListener("keydown", onKey);
+      };
+      const onKey = (ev: KeyboardEvent) => ev.key === "Escape" && close();
+      overlay.addEventListener("click", close);
+      document.addEventListener("keydown", onKey);
+      document.body.append(overlay);
+    });
+  });
+</script>

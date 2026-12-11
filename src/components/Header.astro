@@ -1,0 +1,85 @@
+---
+const links = [
+  { href: "/blog", label: "Blog" },
+  { href: "/projects", label: "Projects" },
+  { href: "/about", label: "About" },
+  { href: "/search", label: "Search" },
+];
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isActive = (href: string) => path === href || path.startsWith(href + "/");
+---
+
+<header class="wrap">
+  <a href="/" class="home">Michal Flaška</a>
+  <nav aria-label="Main">
+    {
+      links.map((l) => (
+        <a href={l.href} aria-current={isActive(l.href) ? "page" : undefined}>
+          {l.label}
+        </a>
+      ))
+    }
+  </nav>
+</header>
+
+<script>
+  // press "/" anywhere to jump to search
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
+    e.preventDefault();
+    location.href = "/search";
+  });
+</script>
+
+<style>
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.6rem;
+    padding-bottom: 1.2rem;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  .home {
+    color: var(--text);
+    font-weight: 600;    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    header {
+      flex-wrap: wrap;
+    }
+
+    nav {
+      gap: 1rem;
+    }
+  }
+
+  nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  nav a {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+
+  nav a:hover,
+  nav a[aria-current="page"] {
+    color: var(--text);
+  }
+
+  nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.4em;
+  }
+</style>

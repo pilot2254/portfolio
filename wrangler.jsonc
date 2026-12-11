@@ -1,0 +1,11 @@
+// Cloudflare Workers static assets: serves the built site from ./dist
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "michal-flaska-cc",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
