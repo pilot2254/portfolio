@@ -8,16 +8,16 @@ draft: true
 # Before publishing (from the draft's editor notes). Remove `draft: true` once these are done.
 # CHECK 1: "How I worked" must describe what was actually done (VM for retrieval + Stage 4 emulation, Stage 6 purely static).
 # CHECK 2: AS215540 / GLOBAL CONNECTIVITY SOLUTIONS LLP / Moscow / AbuseIPDB on 93.94.52.5 came from Part 1 notes, not re-checked.
-# CHECK 3: confirm the lure URLs and redirect flow in "How I found it". Optionally add screenshots with the URL bar (defang in text).
-# CHECK 4: look up tophelmetcams[.]com, payload SHA-256 and imphash on VirusTotal / URLhaus / MalwareBazaar / ThreatFox before calling it "unidentified". Update "So what is it?" if there's a match.
+# CHECK 3: confirm the lure URLs and redirect flow in "How I found it". Optionally add screenshots with the URL bar visible.
+# CHECK 4: look up tophelmetcams.com, payload SHA-256 and imphash on VirusTotal / URLhaus / MalwareBazaar / ThreatFox before calling it "unidentified". Update "So what is it?" if there's a match.
 # CHECK 5: don't host samples or decrypted payloads here. Hashes and keys are enough. Share samples via MalwareBazaar.
-# CHECK 6: consider reporting tophelmetcams[.]com and 93.94.52.22 (registrar/host abuse, URLhaus) before publishing, and say so in the post.
+# CHECK 6: consider reporting tophelmetcams.com and 93.94.52.22 (registrar/host abuse, URLhaus) before publishing, and say so in the post.
 # Decide whether to publish the scripts (e.g. a GitHub repo linked from the Appendix). Don't publish samples.
-# All URLs and domains stay defanged (hxxp, [.]).
+# Malicious URLs are real links marked "unsafe" (warning dialog before opening). Never defang.
 ---
 
 > [!CAUTION]
-> Everything below is live malware infrastructure. All URLs and domains are defanged on purpose. Don't refang them, don't visit them, and don't run any of the commands on a real machine.
+> Everything below is live malware infrastructure. Links marked **unsafe** go to the real malicious sites and open only after a warning. Don't open them outside an isolated VM, and don't run any of the commands on a real machine.
 
 ## TL;DR
 
@@ -40,7 +40,7 @@ What's at the bottom is a 64-bit C++ **stealer/loader**. It can do:
 - process injection into `explorer.exe` and `RuntimeBroker.exe`
 - `RunOnce` persistence
 
-It talks to `hxxps://tophelmetcams[.]com/nfront[.]php` with RC4 + Base64-encrypted JSON. I couldn't tie it to a known family with actual evidence, so I'm calling it **unidentified**. Every key, hash and IOC is at the end.
+It talks to [https://tophelmetcams.com/nfront.php](https://tophelmetcams.com/nfront.php "unsafe: live C2 endpoint of the stealer") with RC4 + Base64-encrypted JSON. I couldn't tie it to a known family with actual evidence, so I'm calling it **unidentified**. Every key, hash and IOC is at the end.
 
 ## How I worked
 
@@ -55,8 +55,8 @@ It talks to `hxxps://tophelmetcams[.]com/nfront[.]php` with RC4 + Base64-encrypt
 
 1. I was searching for a **GTA V browser port** someone had built.
 2. One of the results was a site full of "playable in the browser" versions of big commercial games. That's a classic malware and adware lure, because there's no way those games realistically run in a browser.
-3. The game page was `hxxps://bigpicture[.]playtab[.]fun/playing/gta-5`.
-4. Pressing **Play** sent me through an ad chain that ended on `hxxps://rtlevd[.]otakuprofitlab[.]pics/?nXMy350DoXZl6TmP3UWTecsB7u`, a fake Cloudflare check. The page had already copied a command to my clipboard and told me to "verify" with **Win+R → Ctrl+V → Enter**.
+3. The game page was [https://bigpicture.playtab.fun/playing/gta-5](https://bigpicture.playtab.fun/playing/gta-5 "unsafe: fake browser-game site that leads to the ClickFix page").
+4. Pressing **Play** sent me through an ad chain that ended on [https://rtlevd.otakuprofitlab.pics/?nXMy350DoXZl6TmP3UWTecsB7u](https://rtlevd.otakuprofitlab.pics/?nXMy350DoXZl6TmP3UWTecsB7u "unsafe: fake Cloudflare check that copies a malicious command to your clipboard. Do not paste anything it gives you"), a fake Cloudflare check. The page had already copied a command to my clipboard and told me to "verify" with **Win+R → Ctrl+V → Enter**.
 5. I didn't. I kept the page open (that ended up mattering, see "Mistake 2") and started pulling the payloads.
 
 This is **ClickFix**. The victim runs the attacker's code by themselves. No exploit, no download prompt, nothing for the browser to scan. Everything after that runs as `cmd.exe` and `powershell.exe` under `explorer.exe`.
@@ -115,7 +115,7 @@ stage2 = bytes.fromhex("".join("%x" % key.index(w) for w in blob.split()))
 The 20 KB inner script does this:
 1. Declares Win32 APIs in an `Add-Type` class `TR1991`.
 2. Hides the console with `ShowWindow(GetAncestor(GetConsoleWindow(), GA_ROOT), 0)`. The `GA_ROOT` part handles the case where the console lives inside Windows Terminal.
-3. Downloads `hxxp://93.94.52[.]22/yrjrs/w46j[.]bba` with `WebClient.DownloadData`. Static path, no token.
+3. Downloads [http://93.94.52.22/yrjrs/w46j.bba](http://93.94.52.22/yrjrs/w46j.bba "unsafe: downloads the encrypted Stage 3 payload") with `WebClient.DownloadData`. Static path, no token.
 4. Decrypts it with **AES-256-CBC**: key `vI3tPnPbOaVgwSLaZ0Z/4owKRn0dvBJvTBLoqc5Va6I=` (Base64), and the first 16 bytes of the file as the IV.
 5. Runs it in memory: `VirtualAlloc(RW)` → copy → `VirtualProtect(RWX)` → `CreateThread`, then sleeps forever.
 
@@ -348,7 +348,7 @@ Function `0x3A10` builds and sends the beacon:
 1. A JSON-like object whose **keys are 8-hex-digit tokens** (`44EFF14D`, `23811AAC`, …). The tokens come from a 108-entry RC4 table, so the field names tell you nothing.
 2. **RC4** with a 31-byte key: `10dda87d124c6c60368b7b814dad0279c3c7f03e86d58df8d9458523b24ea1`.
 3. Standard **Base64**. The alphabet gets generated at runtime (A–Z, a–z, 0–9, `+`, `/`), so it never shows up as a string.
-4. **POST** to `hxxps://tophelmetcams[.]com/nfront[.]php` as `application/x-www-form-urlencoded`, with a Vivaldi UA. A second endpoint, `nback[.]php?a=%s`, is probably for tasks or results.
+4. **POST** to [https://tophelmetcams.com/nfront.php](https://tophelmetcams.com/nfront.php "unsafe: live C2 endpoint of the stealer") as `application/x-www-form-urlencoded`, with a Vivaldi UA. A second endpoint, `nback.php?a=%s`, is probably for tasks or results.
 
 ### The embedded Chrome App-Bound Encryption bypass
 
@@ -396,15 +396,15 @@ What I can say with evidence: it's a **modern infostealer/loader hybrid**. Built
 
 | Type | Indicator | Role |
 |---|---|---|
-| URL | `hxxps://bigpicture[.]playtab[.]fun/playing/gta-5` | Lure site (fake browser game) |
-| URL | `hxxps://rtlevd[.]otakuprofitlab[.]pics/?<token>` | Fake Cloudflare ClickFix page |
-| IP | `93.94.52[.]22` (written `1566454806`) | Delivery server |
-| URL | `hxxp://93.94.52[.]22/670?<token>`, `/671?<token>` | Stage 1, Stage 2 (per-visit tokens) |
-| URL | `hxxp://93.94.52[.]22/yrjrs/w46j[.]bba` | Encrypted Stage 3 |
-| URL | `hxxps://ipinfo[.]io/what-is-my-ip` | Abused for the sandbox check |
-| Domain | `tophelmetcams[.]com` | **C2** |
-| URL | `hxxps://tophelmetcams[.]com/nfront[.]php` | C2 beacon (POST) |
-| URL | `hxxps://tophelmetcams[.]com/nback[.]php?a=<…>` | C2 secondary endpoint |
+| URL | [https://bigpicture.playtab.fun/playing/gta-5](https://bigpicture.playtab.fun/playing/gta-5 "unsafe: lure site") | Lure site (fake browser game) |
+| URL | `https://rtlevd.otakuprofitlab.pics/?<token>` | Fake Cloudflare ClickFix page |
+| IP | `93.94.52.22` (written `1566454806`) | Delivery server |
+| URL | `http://93.94.52.22/670?<token>`, `/671?<token>` | Stage 1, Stage 2 (per-visit tokens) |
+| URL | [http://93.94.52.22/yrjrs/w46j.bba](http://93.94.52.22/yrjrs/w46j.bba "unsafe: encrypted Stage 3 payload download") | Encrypted Stage 3 |
+| URL | `https://ipinfo.io/what-is-my-ip` | Abused for the sandbox check |
+| Domain | [tophelmetcams.com](https://tophelmetcams.com "unsafe: C2 server of the stealer") | **C2** |
+| URL | [https://tophelmetcams.com/nfront.php](https://tophelmetcams.com/nfront.php "unsafe: C2 beacon endpoint") | C2 beacon (POST) |
+| URL | `https://tophelmetcams.com/nback.php?a=<…>` | C2 secondary endpoint |
 | UA | `… Chrome/114.0.0.0 Safari/537.36 Vivaldi/5.3.2679.68` | C2 User-Agent |
 
 ### Host
