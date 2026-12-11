@@ -251,8 +251,31 @@ h4 {
   margin: 2.5em 0;
 }
 
+/* Post images are always centered on the text column. Wide ones may stick out past it on
+   both sides (up to 64rem), but not under the sidebar contents on wide screens. */
+.prose {
+  --img-max: min(64rem, calc(100vw - 2.5rem));
+}
+
+@media (min-width: 1240px) {
+  .prose {
+    --img-max: calc(var(--measure) - 2.5rem);
+  }
+}
+
+/* center overflow (not "safe") spills equally to both sides */
+.prose p:has(> img) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
 .prose img {
   display: block;
+  flex: none;
+  width: auto;
+  max-width: var(--img-max);
   border: 1px solid var(--line);
   border-radius: 4px;
   cursor: zoom-in;
@@ -303,6 +326,7 @@ h4 {
   border: 1px solid var(--line);
   border-radius: 3px;
   padding: 0.08em 0.35em;
+  overflow-wrap: anywhere; /* long hashes and keys wrap instead of widening the page */
 }
 
 /* ---------- code blocks ---------- */
