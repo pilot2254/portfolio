@@ -6,6 +6,8 @@ export const site = {
   description:
     "Michal Flaška: game developer and reverse engineer from Slovakia. C++, Unreal Engine, and malware analysis write-ups.",
   location: "Slovakia",
+  // same picture as on GitHub, so it stays in sync
+  avatar: "https://avatars.githubusercontent.com/u/109202734?s=240&v=4",
 };
 
 export const socials = [

@@ -1,19 +1,19 @@
 ---
 const links = [
-  { href: "/blog", label: "blog" },
-  { href: "/projects", label: "projects" },
-  { href: "/about", label: "about" },
+  { href: "/blog", label: "Blog" },
+  { href: "/projects", label: "Projects" },
+  { href: "/about", label: "About" },
 ];
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isActive = (href: string) => path === href || path.startsWith(href + "/");
 ---
 
 <header class="wrap">
-  <a href="/" class="home mono" aria-label="Home">michal flaška</a>
+  <a href="/" class="home">Michal Flaška</a>
   <nav aria-label="Main">
     {
       links.map((l) => (
-        <a href={l.href} class="mono" aria-current={isActive(l.href) ? "page" : undefined}>
+        <a href={l.href} aria-current={isActive(l.href) ? "page" : undefined}>
           {l.label}
         </a>
       ))
@@ -37,12 +37,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
 
   .home {
     color: var(--text);
-    font-weight: 500;
-  }
-
-  .home::before {
-    content: "~/";
-    color: var(--accent);
+    font-weight: 600;
   }
 
   nav {
@@ -52,6 +47,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
 
   nav a {
     color: var(--text-dim);
+    font-size: 0.95rem;
   }
 
   nav a:hover,
@@ -61,7 +57,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + "/");
 
   nav a[aria-current="page"] {
     text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.35em;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.4em;
   }
 </style>

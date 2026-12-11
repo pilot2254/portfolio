@@ -13,6 +13,7 @@ const featured = projects.filter((p) => p.featured);
 
 <Base>
   <section class="intro">
+    <img class="avatar" src={site.avatar} alt="" width="88" height="88" />
     <h1>Michal Flaška</h1>
     <p class="lede">
       Game developer and reverse engineer from Slovakia. I write C++, build games in Unreal Engine, and take software
@@ -25,15 +26,15 @@ const featured = projects.filter((p) => p.featured);
   </section>
 
   <section class="section">
-    <h2 class="label">selected projects</h2>
+    <h2 class="label">Projects</h2>
     {featured.map((p) => <ProjectRow project={p} showYear />)}
-    <a class="more" href="/projects">all projects →</a>
+    <a class="more" href="/projects">All projects</a>
   </section>
 
   <section class="section">
-    <h2 class="label">writing</h2>
+    <h2 class="label">Writing</h2>
     <PostList posts={posts} />
-    <a class="more" href="/blog">all posts →</a>
+    <a class="more" href="/blog">All posts</a>
   </section>
   <Zoom />
 </Base>
@@ -41,6 +42,11 @@ const featured = projects.filter((p) => p.featured);
 <style>
   .intro {
     padding-top: 1.5rem;
+  }
+
+  .intro .avatar {
+    display: block;
+    margin-bottom: 1.5rem;
   }
 
   h1 {

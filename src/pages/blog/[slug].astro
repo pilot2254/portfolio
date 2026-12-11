@@ -41,17 +41,16 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
 
   <article>
     <header>
-      <p class="meta mono">
-        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, "long")}</time>
-        <span aria-hidden="true">·</span>
-        <span>{readingTime(post.body)}</span>
+      <p class="meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, "long")}</time>,{" "}
+        {readingTime(post.body)}
       </p>
       <h1>{post.data.title}</h1>
       {
         post.data.tags.length > 0 && (
           <ul class="tags">
             {post.data.tags.map((t) => (
-              <li>#{t.replace(/\s+/g, "-")}</li>
+              <li>{t}</li>
             ))}
           </ul>
         )
@@ -66,15 +65,15 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
   {
     related.length > 0 && (
       <section class="section">
-        <h2 class="label">related</h2>
+        <h2 class="label">Related posts</h2>
         <PostList posts={related.slice(0, 3)} />
       </section>
     )
   }
 
-  <nav class="pager mono" aria-label="More posts">
-    {older ? <a href={`/blog/${older.id}/`} rel="prev"><span class="faint">← older</span>{older.data.title}</a> : <span />}
-    {newer && <a href={`/blog/${newer.id}/`} rel="next" class="next"><span class="faint">newer →</span>{newer.data.title}</a>}
+  <nav class="pager" aria-label="More posts">
+    {older ? <a href={`/blog/${older.id}/`} rel="prev"><span class="faint">Older</span>{older.data.title}</a> : <span />}
+    {newer && <a href={`/blog/${newer.id}/`} rel="next" class="next"><span class="faint">Newer</span>{newer.data.title}</a>}
   </nav>
 </Base>
 
@@ -84,9 +83,8 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
   }
 
   .meta {
-    display: flex;
-    gap: 0.6rem;
     color: var(--text-faint);
+    font-size: 0.9rem;
     margin: 0 0 0.75rem;
   }
 
@@ -111,6 +109,7 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
     gap: 0.25rem;
     text-decoration: none;
     color: var(--text-dim);
+    font-size: 0.95rem;
     line-height: 1.4;
   }
 

@@ -5,21 +5,20 @@ interface Props {
   showYear?: boolean;
 }
 const { project: p, showYear = false } = Astro.props;
-const repo = p.github?.replace(/^https:\/\/github\.com\//, "");
 ---
 
 <article class="project">
   <div class="head">
     <h3>{p.title}</h3>
-    {showYear && <span class="mono faint">{p.year}</span>}
+    {showYear && <span class="year faint">{p.year}</span>}
   </div>
   <p class="dim">{p.description}</p>
   <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
   {
     (p.github || p.link) && (
-      <p class="links mono">
-        {p.github && <a href={p.github} target="_blank" rel="noopener">github/{repo}</a>}
-        {p.link && <a href={p.link} target="_blank" rel="noopener">{p.link.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗</a>}
+      <p class="links">
+        {p.github && <a href={p.github} target="_blank" rel="noopener">Source</a>}
+        {p.link && <a href={p.link} target="_blank" rel="noopener">Website</a>}
       </p>
     )
   }
@@ -49,6 +48,11 @@ const repo = p.github?.replace(/^https:\/\/github\.com\//, "");
     gap: 1rem;
   }
 
+  .year {
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
   h3 {
     font-size: 1.02rem;
     font-weight: 600;
@@ -62,8 +66,8 @@ const repo = p.github?.replace(/^https:\/\/github\.com\//, "");
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 1.25rem;
-    font-size: 0.75rem;
-    margin: 0.6rem 0 0;
+    font-size: 0.85rem;
+    margin: 0.7rem 0 0;
   }
 
   .links a {

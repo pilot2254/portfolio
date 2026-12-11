@@ -14,7 +14,7 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
     Reverse engineering, malware, game internals, C++ and Unreal. Written the way I talk. There's an <a href="/rss.xml">RSS feed</a>.
   </p>
 
-  <div class="filter mono" role="group" aria-label="Filter by tag">
+  <div class="filter" role="group" aria-label="Filter by tag">
     <button type="button" data-tag="" aria-pressed="true">all</button>
     {tags.map((t) => <button type="button" data-tag={t} aria-pressed="false">{t}</button>)}
   </div>
@@ -52,12 +52,12 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 
   .filter button {
     font: inherit;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--text-dim);
     background: none;
     border: 1px solid var(--line);
-    border-radius: 3px;
-    padding: 0.2em 0.6em;
+    border-radius: 999px;
+    padding: 0.15em 0.75em;
     cursor: pointer;
   }
 
@@ -67,8 +67,9 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
   }
 
   .filter button[aria-pressed="true"] {
-    border-color: var(--accent);
-    color: var(--accent);
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
   }
 
   .year + .year {

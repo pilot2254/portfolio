@@ -4,11 +4,11 @@ const year = new Date().getFullYear();
 const shown = socials.filter((s) => ["GitHub", "LinkedIn", "Discord"].includes(s.name));
 ---
 
-<footer class="wrap mono">
+<footer class="wrap">
   <a href={`mailto:${site.email}`}>{site.email}</a>
   <span class="links">
-    {shown.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.name.toLowerCase()}</a>)}
-    <a href="/rss.xml">rss</a>
+    {shown.map((s) => <a href={s.href} rel="me noopener" target="_blank">{s.name}</a>)}
+    <a href="/rss.xml">RSS</a>
   </span>
   <span class="faint">© {year} {site.name}</span>
 </footer>
@@ -24,7 +24,7 @@ const shown = socials.filter((s) => ["GitHub", "LinkedIn", "Discord"].includes(s
     padding-bottom: 2rem;
     border-top: 1px solid var(--line);
     color: var(--text-dim);
-    font-size: 0.75rem;
+    font-size: 0.85rem;
   }
 
   a {

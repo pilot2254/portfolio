@@ -17,7 +17,7 @@ export default defineConfig({
   trailingSlash: "ignore",
   integrations: [sitemap({ filter: (page) => !unlisted.some((u) => page.endsWith(u)) })],
   markdown: {
-    shikiConfig: { theme: "vesper", wrap: false },
+    shikiConfig: { theme: "one-dark-pro", wrap: false },
     processor: unified({
       remarkPlugins: [remarkMath, remarkCallouts],
       rehypePlugins: [rehypeKatex],
