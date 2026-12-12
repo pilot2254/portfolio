@@ -4,6 +4,7 @@ date: "2026-02-28"
 description: "130 hours on REPO, a friend who wanted to play, and a weekend with nothing better to do. Here's how I built repo-hax."
 related: ["how-to-start-game-hacking", "how-to-start-reverse-engineering"]
 tags: ["game hacking", "unity", "c#"]
+draft: true
 ---
 
 So I was playing REPO with my friend today, idk why would I even do that after more than half a year of not touching it, but anyway. When she stopped playing and went to bed or whatever, I started working on a cheat for REPO that I wanted to do for a long time.

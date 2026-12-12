@@ -1,115 +1,62 @@
 ---
 title: "How to start Reverse Engineering"
 date: "2026-01-05" # yy mm dd
-description: "If you're the type of person who sees a locked door and immediately wants to know what's behind it, or you've ever wondered 'how the hell does this program actually work under the hood,' then this might be for you."
+description: "The roadmap I wish I had when I started: what to learn first, which tools to use, and where to practice."
 related: ["reverse-engineering-tools-i-use", "how-to-start-game-hacking", "the-right-way-to-learn-a-programming-language", "pointers-in-cpp"]
 tags: ["reverse engineering"]
 draft: true
 ---
 
-Reverse engineering is hard as fuck. But if you're the type of person who sees a locked door and immediately wants to know what's behind it, or you've ever wondered "how the hell does this program actually work under the hood," then this might be for you.
+Reverse engineering is hard as fuck. I got serious about it in mid-2025, because game dev and web dev started to feel too surface level and I wanted to know what actually happens after my code compiles.
 
-I got serious about reverse engineering in mid-2025. Game development and web dev felt too surface level. I wanted to understand how things really work. Not just write code that compiles, but understand what happens when it compiles. What the CPU actually does with your code. How programs protect themselves. How to break those protections.
+I'm not an expert and I'm still learning, so this is just the roadmap I wish I had when I started.
 
-This blog post is my attempt to give you a roadmap - the one I wish I had when I started. I'm not an expert, I'm still learning, but that's exactly why this might help. I remember what confused me, what I wish someone had explained better, and what actually worked.
+## Learn C or C++ first
 
-## Before you start
+If you can't program yet, go learn that first. And learn C or C++, not Python or JavaScript.
 
-If you don't have any programming experience, please stop reading and go learn that first. Why? Because you need to understand:
-- Variables, data types, functions, loops, conditionals
-- Pointers and memory (crucial)
-- How programs are structured
-- Basic debugging
+When you reverse a native program you're reading assembly that was compiled from something like C/C++. Python hides memory, types and pointers from you, so the first time you see `mov eax, [ebp-4]` you'll have no idea what's going on. C++ makes you deal with the stack, pointers and segfaults, and that's exactly the mental model you need.
 
-> [!IMPORTANT]
-> **You should know C or C++.** Not Python. Not JavaScript. Not Java. Here's why:
-
-Python and JavaScript are high-level interpreted languages. They hide everything interesting from you. When you write `x = 5`, you don't allocate memory, you don't manage types, the language does it for you. That's great for productivity, terrible for understanding what's actually happening.
-
-C/C++ forces you to think about memory. When you declare `int x = 5;`, you're allocating 4 bytes on the stack. When you use pointers (`int* ptr = &x;`), you're directly manipulating memory addresses. When your program crashes with a segfault, you fucked up memory management. This pain teaches you how computers actually work.
-
-When you reverse engineer a program, you're looking at assembly code that was generated from something like C/C++. The closer your mental model is to how the compiler thinks, the easier RE becomes. If you only know Python, you'll be completely lost when you see `mov eax, [ebp-4]` because you've never thought about registers or stack frames.
-
-I recommend starting with C/C++ crackmes because most native programs you'll reverse are written in these languages. The patterns you learn will directly apply to real-world RE work.
-
-Also, if you're the type of person who needs help installing programs, this post isn't for you. I'm assuming you can download an executable, run it, and figure out basic software installation. If not, then this blog post is not for you.
-
-- [C++ full beginner tutorial (best one yet, has 6hrs)](https://www.youtube.com/watch?v=-TkoO8Z07hI)
+- [C++ full beginner tutorial (6 hours, best one I've found)](https://www.youtube.com/watch?v=-TkoO8Z07hI)
 - [How to learn C++ the Correct Way](https://youtu.be/kr8Hb9idWqo)
 
-## How computers actually work
+## How a computer works (the parts you need)
 
-You don't need a CS degree, but you need to understand the basics. I'll cover the essentials here, but I'm linking resources for deeper learning.
+You don't need a CS degree, just a few basics.
 
-### The CPU, registers, and memory
+The CPU reads an instruction from memory, runs it and moves to the next one. **Registers** are tiny, fast storage slots inside the CPU. The ones you'll see all the time on x64:
+- `rax`, `rbx`, `rcx`, `rdx`: general purpose
+- `rcx`, `rdx`, `r8`, `r9`: the first four function arguments on Windows (Linux uses `rdi`, `rsi`, `rdx`, `rcx`)
+- `rsp`: top of the stack
+- `rbp`: base of the current stack frame
+- `rip`: the next instruction to run
 
-Your CPU executes instructions. That's it. It reads an instruction from memory, executes it, moves to the next one. When you compile your C++ code, it becomes a series of these instructions (assembly/machine code).
+`r` means 64-bit, `e` is 32-bit (`eax`), no prefix is 16-bit (`ax`).
 
-**Registers** are tiny, extremely fast storage locations inside the CPU. Think of them as variables the CPU can access instantly. Common ones on x86-64:
-- `rax`, `rbx`, `rcx`, `rdx` - general purpose registers
-- `rsi`, `rdi` - often used for function arguments
-- `rsp` - stack pointer (points to top of the stack)
-- `rbp` - base pointer (points to bottom of current stack frame)
-- `rip` - instruction pointer (points to next instruction to execute)
+Everything else (code, globals, heap) lives in **memory**. The **stack** is the part of memory used for function calls and local variables, and it grows downward.
 
-On 32-bit (x86), these are `eax`, `ebx`, etc. On 16-bit, `ax`, `bx`, etc.<br />
-The pattern: `r` prefix = 64-bit, `e` prefix = 32-bit, no prefix = 16-bit.
+Sizes: a byte is 8 bits, an `int32` / `dword` is 4 bytes, an `int64` / `qword` is 8 bytes, and a pointer on 64-bit is 8 bytes. So `mov dword ptr [rbp-4], 5` just writes a 4-byte int into a local variable.
 
-**Memory** is slower but much larger. Your program's code, variables, heap allocations - everything lives in memory. The CPU loads data from memory into registers, does operations on registers, then stores results back to memory.
-
-**The stack** is a region of memory used for function calls, local variables, and return addresses. It grows downward (toward lower memory addresses). When you call a function, the return address gets pushed onto the stack. When the function returns, that address gets popped off.
-
-### Bits, bytes, and data types
-
-A **bit** is a 0 or 1. A **byte** is 8 bits. Everything in a computer is bits.
-
-When you see `int32` or `int64`:
-- `int32` = 32 bits = 4 bytes (range: -2,147,483,648 to 2,147,483,647)
-- `int64` = 64 bits = 8 bytes (much larger range)
-
-An `unsigned int32` uses all 32 bits for positive numbers (0 to 4,294,967,295).
-
-A pointer on a 64-bit system is 8 bytes (64 bits) because it needs to store a memory address.
-
-When you're reversing a program and see `mov dword ptr [rbp-4], 5`, that `dword` means "double word" = 4 bytes = 32-bit integer.
-
-**Resources for deeper learning:**
 - [How computers work (Crash Course)](https://youtu.be/QZwneRb-zqA)
 - [Registers and RAM](https://youtu.be/fpnE6UAfbtU)
 - [CPU Architecture Explained](https://youtu.be/GtVDTp826DE)
 - [Memory Segments in C++](https://youtu.be/2htbIR2QpaM)
-- [Pointers and dynamic memory - stack vs heap](https://youtu.be/_8-ht2AKyH4)
+- [Pointers and dynamic memory, stack vs heap](https://youtu.be/_8-ht2AKyH4)
 
-## How compilers work (the basics)
+## How compilers work (the parts you need)
 
-When you write C++ code and compile it, multiple things happen:
+Compiling goes preprocessing → compiling to assembly → assembling into machine code → linking. For RE the important part is that the compiler optimizes, so `x = 5; y = x + 3;` can just become `y = 8`. That's why reversed code often looks nothing like the source.
 
-1. **Preprocessing** - handles `#include`, `#define`, macros
-2. **Compilation** - converts C++ to assembly code
-3. **Assembly** - converts assembly to machine code (binary)
-4. **Linking** - combines your code with libraries, creates final executable
+GCC, Clang and MSVC also produce different assembly from the same code, and x86-64 and ARM are completely different instruction sets, so always check what you're looking at first.
 
-The compiler also optimizes your code. Your original source might have `x = 5; y = x + 3;` but the compiler might just do `y = 8` because it's smarter than you. This is why reversed code often looks nothing like the original.
+- [How GCC compiles C program](https://youtu.be/XJC5WB2Bwrc?t=227) by Core Dumped
+- [How the C++ Compiler Works](https://youtu.be/3tIqpEmWMLI) by TheCherno
+- [How does a compiler work?](https://youtu.be/Fj90r4l5rds) by Nathan Baggs
 
-Different **architectures** produce different assembly:
-- x86 (32-bit Intel/AMD)
-- x86-64 (64-bit Intel/AMD) 
-- ARM (mobile devices, Apple Silicon)
-- etc.
+## Assembly
 
-A program compiled for x86-64 on Windows won't run on ARM. The machine code is completely different. When you reverse engineer, you need to know what architecture you're dealing with.
+There's no way around it. Decompilers help, but they're not perfect and you'll end up reading raw assembly at some point.
 
-- [How GCC compiles C program](https://youtu.be/XJC5WB2Bwrc?t=227) - Core Dumped
-- [How the C++ Compiler Works](https://youtu.be/3tIqpEmWMLI) - TheCherno
-- [How does a compiler work?](https://youtu.be/Fj90r4l5rds) - Nathan Baggs
-
-**Different compilers** (GCC, Clang, MSVC) generate different assembly even from the same source code. They have different optimization strategies. Keep this in mind - there's no "one true way" code compiles.
-
-## You need to learn assembly
-
-There's no way around this. You can use decompilers (tools that try to convert assembly back to C-like code), but they're not perfect. You'll need to read raw assembly eventually.
-
-Assembly looks frustrating at first:
 ```nasm
 push rbp
 mov rbp, rsp
@@ -119,92 +66,48 @@ pop rbp
 ret
 ```
 
-But it's just instructions. `mov` moves data. `push` puts something on the stack. `pop` takes something off the stack. `ret` returns from a function. You learn by doing.
+`push` and `pop` put things on and off the stack, `mov` moves data, `ret` returns. You don't need to master it before you start, learn the basics and pick up the rest as you go.
 
-I'm not gonna write a full assembly tutorial here (this post is long enough), but here are good resources:
-- [x86 Assembly Crash Course (YouTube)](https://www.youtube.com/watch?v=75gBFiFtAb8)
+- [x86 Assembly Crash Course](https://www.youtube.com/watch?v=75gBFiFtAb8)
 - [Assembly Language Tutorial (TutorialsPoint)](https://www.tutorialspoint.com/assembly_programming/index.htm)
 
-You don't need to master assembly before starting RE. Learn the basics, then learn more as you go.
+## Tools
 
-## Tools you'll need
+I wrote a whole post about [the tools I use](/blog/reverse-engineering-tools-i-use). Short version: start with [Cutter](https://cutter.re/). It shows Ghidra's decompiler output next to the assembly, which helps a lot while you're learning. x64dbg is the better debugger but has no decompiler, so it gets more useful once assembly stops scaring you.
 
-I already wrote a blog post about [the tools I use for reverse engineering](/blog/reverse-engineering-tools-i-use). Go read that first if you haven't.
+Watch a tutorial before you open either one instead of staring at the UI confused: [Cutter by RazviOverflow](https://youtu.be/zrXA3AC_658?si=qv6ebylT5F0bwll6) (20 min) or [x64dbg by aXXo](https://youtu.be/7jtJ34Rc7jk?si=BOgvhCE68zqYOLkU).
 
-**TL;DR of that post:**
-- **Cutter** - my main RE tool (free, open source, has decompiler)
-- **x64dbg** - debugger (better debugging than Cutter, but no decompiler)
-- **Cheat Engine** - for game hacking specifically
+## Crackmes
 
-For beginners, I recommend [Cutter](https://cutter.re/). It has a ghidra decompiler that tries to show you C-like code alongside the assembly. This helps you understand what the assembly is doing.
+Crackmes are small programs made to be reversed. They usually ask for a password or serial, and your job is to find it or patch the check out. They're legal to reverse and small enough to actually finish.
 
-x64dbg has a better debugger (step through code, set breakpoints, modify memory in real-time), but only shows assembly, no decompilation. Once you're comfortable with assembly, x64dbg becomes more useful.
-
----
-
-## Starting with crackmes
-
-**Crackmes** are intentionally vulnerable programs designed for learning RE. They're perfect for practice because:
-- They're legal to reverse (unlike real software)
-- They're small and focused (unlike real applications)
-- They increase in difficulty gradually
-
-Go to [crackmes.one](https://crackmes.one/) and then go to the search page.
-
-### My recommended filters for beginners:
-- **Difficulty:** Level 1
+Go to the search page on [crackmes.one](https://crackmes.one/) and use:
+- **Difficulty:** 1
 - **Quality:** 3.0 to 6.0 (filters out garbage)
-- **Language:** C/C++ (but honestly, pick whatever interests you the most)
-- **Architecture:** Whatever your current system is (probably x86-64)
-- **OS:** Whatever you're running (Windows/Linux/macOS)
+- **Language:** C/C++, or whatever interests you
+- **Arch / OS:** whatever you're on
 
-Please make sure to read the [FAQ on crackmes.one](https://crackmes.one/faq). All the crackme files are in password-protected zips. The password is in the FAQ. Don't waste time trying to crack the zip encryption - that's not the challenge.
+The zips are password protected and the password is in the [FAQ](https://crackmes.one/faq). Don't try to crack the zip lol.
 
-`crackmes.one` and `crackmes.de` are generally safe - creators must disclose if there's malware. But always check the comments and description first. If something looks sketchy or explicitly mentions malware/viruses, run it in a VM. For normal Level 1-3 crackmes with good ratings, you're fine running them directly.
+Creators have to say if something is malware, so well-rated level 1–3 crackmes are fine to run directly. If the description or comments mention anything sketchy, use a VM.
 
-When you download a crackme, it's usually an executable that asks for a password or serial key. Your job is to find the correct input, or bypass the check entirely, or understand how the validation works.
+Run them from a terminal (`nameOfCrackme.exe`) so the window doesn't close the second the program ends.
 
-I recommend you to start the crackmes in console, on windows you open terminal where the crackme is located and just type `nameOfCrackme.exe`. So the console wont close automatically after the program finishes.
+### How I approach one
 
-## Learning Cutter
+1. Run it and see what it asks for.
+2. Open it in Cutter and check the strings. Something like "Correct password!" tells you where to look.
+3. Find `main` and follow it to the `cmp` / `test` that decides if your input is right.
+4. Figure out what it compares against (a hardcoded string? some math on your input?), then either find the right input or patch the jump.
 
-Don't just install Cutter and stare at it confused. Watch this tutorial first: [Cutter Tutorial by RazviOverflow](https://youtu.be/zrXA3AC_658?si=qv6ebylT5F0bwll6)
+On the really easy ones you can just search the strings for "wrong password" or "bad boy", scroll up a bit and the password is sitting right there.
 
-It's 20 minutes and covers the interface, basic navigation, how to find interesting functions, how to read the decompiler output.
+I'll be making a video where I solve one step by step, and I'll link it here once it's up.
 
-If you want to use x64dbg instead: [x64dbg Tutorial by aXXo](https://youtu.be/7jtJ34Rc7jk?si=BOgvhCE68zqYOLkU)
+## Reverse your own code
 
-But again, I recommend starting with Cutter because seeing decompiled code alongside assembly helps you learn faster.
+One of the best ways to learn. Write something like this:
 
-## My actual workflow
-
-Here's how I approach a crackme:
-
-1. Run the program first. See what it does. Does it ask for a password? A serial? Does it just say "nope, wrong"?
-2. Open it in Cutter
-3. Look for interesting strings (Cutter has a strings panel). If it says "Correct password!" somewhere, that's a clue
-4. Find the `main` function (or entry point). Follow the code flow
-5. Look for comparisons (`cmp`, `test` instructions). This is usually where the password check happens
-6. Try to understand the logic. Is it comparing your input to a hardcoded string? Is it doing math on your input?
-7. Either find the correct input, or patch the binary to bypass the check
-
-Or I just search for string names like "password" and then when I find something like "wrong password" or "bad boy" (this text shows if password is incorrect) and when I scroll up, I can see the password definined there. But this works only for the simple crackmes
-
-I'll be making a video showing exactly how I solve a crackme step-by-step. I'll update this post with the link once it's up.
-
-## If you're into game hacking
-
-This post focuses on native code and crackmes, but if you're interested in game hacking specifically, Unity games are a different beast.
-
-**.NET/Mono Unity games** use managed code. You reverse these with dnSpyEx (not the original dnSpy - use the maintained fork). You're reading C# instead of assembly, which is way easier.
-
-**IL2CPP Unity games** are compiled to native code. These require the same RE skills you're learning here - assembly, disassemblers, debuggers. They're harder but more interesting. For this I also recommend to use il2cpp-dumper by perfare.
-
-I cover my full game hacking setup in [my tools post](/blog/reverse-engineering-tools-i-use). If games are your main interest, read that after you get comfortable with basic crackmes.
-
-## Practice: Reverse your own code
-
-This is underrated advice. Write a simple C++ program:
 ```cpp:main.cpp
 #include <iostream>
 #include <string>
@@ -226,44 +129,30 @@ int main() {
 }
 ```
 
-Compile it with GCC (or MSVC, Clang, whatever):
 ```bash
-g++ -o test test.cpp
+g++ -o test main.cpp
 ```
 
-Now reverse it in Cutter. You have the source code, so you can compare what you wrote versus what the assembly looks like. This is incredibly useful for understanding how high-level code translates to low-level instructions.
+Open it in Cutter and compare what you wrote with what came out. Then add loops, functions and more variables, and compile with `-O2` to see how much the optimizer changes things.
 
-Try different things:
-- Add more variables
-- Use loops
-- Use functions
-- Turn on compiler optimizations (`g++ -O2 -o test test.cpp`) and see how the assembly changes
+## If you're here for game hacking
 
-Build up your intuition for how C++ becomes assembly.
+Unity games built with .NET/Mono are C#, so you open them in [dnSpyEx](https://github.com/dnspyex) (the maintained fork, not the original dnSpy) and read C# instead of assembly. IL2CPP Unity games are compiled to native code, so you need everything above plus [Il2CppDumper](https://github.com/Perfare/Il2CppDumper) by Perfare. My full setup is in the [tools post](/blog/reverse-engineering-tools-i-use).
 
-## Going deeper
+## Stuff to learn later
 
-I'm not gonna explain everything in detail here - that would make this post even longer and honestly, learning by doing is better than reading 10,000 words of theory.
+You'll run into these on harder crackmes, so look them up when you get there:
+- calling conventions
+- stack frames
+- heap vs stack
+- anti-debugging
+- packing and obfuscation
+- static vs dynamic analysis
 
-But here are topics you'll eventually need to learn more about:
-- **Calling conventions** (how functions pass arguments, how they return values)
-- **Stack frames** (how the stack is organized during function calls)
-- **Heap vs stack** (where different types of data live in memory)
-- **Anti-debugging techniques** (how programs detect if you're debugging them)
-- **Packing/obfuscation** (how programs hide their code)
-- **Dynamic analysis** (running the program and watching it in a debugger)
-- **Static analysis** (analyzing the code without running it)
+Don't try to learn all of it before you start, that's a trap.
 
-You'll naturally learn these by solving harder crackmes and reading documentation when you get stuck. Don't try to master everything before starting - that's a trap. Just start solving crackmes and learn as you go.
+## Last thing
 
-## Final words
+You'll spend hours on an "easy" crackme and feel like an idiot. I still do sometimes. But finally cracking one feels great. My first one felt amazing, and once I did one in 12 seconds which felt even better.
 
-Reverse engineering is frustrating. You'll spend hours on a crackme that's supposedly "easy" and feel like an idiot. You'll see assembly that makes no sense. You'll think "how the fuck does anyone understand this?"
-
-That's normal. I've been there. I'm still there sometimes.
-
-But when you finally crack a challenge, when you understand what the program is doing, when you bypass a protection or extract a hidden flag - that feeling is worth it.For example, I felt so good when I finally reverse engineered my first crackme, and even better when I completed another CrackMe in just 12 seconds.
-
-If you want to give it a try, go download a Level 1 crackme right now. Don't overthink it. Just load it in Cutter and start goofing around. You won't understand everything immediately. That's fine. You learn by struggling.
-
-Good luck. And if you solve some interesting crackmes, let me know. I'm always looking for recommendations :D
+So go download a level 1 crackme, load it in Cutter and start messing around. And if you find any good ones, send them my way :D

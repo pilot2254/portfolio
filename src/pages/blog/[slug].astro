@@ -141,9 +141,17 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
       });
     });
 
-    // click an image to see it full size
-    document.querySelectorAll<HTMLImageElement>(".prose img").forEach((img) => {
-      img.addEventListener("click", () => openZoom(img.currentSrc || img.src, img.alt));
+    // click an image to see it full size; arrows go through the post's images
+    const imgs = [...document.querySelectorAll<HTMLImageElement>(".prose img")];
+    const items = imgs.map((img) => ({ src: img.currentSrc || img.src, alt: img.alt, el: img }));
+    imgs.forEach((img, i) => {
+      img.tabIndex = 0;
+      img.addEventListener("click", () => openZoom(items, i));
+      img.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        openZoom(items, i);
+      });
     });
   });
 </script>

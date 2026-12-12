@@ -23,7 +23,7 @@ related: [""]
 
 ## TL;DR
 
-I was looking for the famous browser port of GTA V that someone made, and instead I ended up on a fake Cloudflare "verify you are human" page that wanted me to paste a command into the Windows Run box. Obviously I didn't run it, I took it apart layer by layer instead:
+I was looking for the famous browser port of GTA V that someone made, and instead I ended up on a fake Cloudflare "verify you are human" page that wanted me to paste a command into the Windows Run box. Obviously I didn't run it, out of curiosity I took it apart layer by layer instead:
 
 | # | Layer | Protection | How I got through |
 |---|---------------------------|--------------------------------------------------|--------------------------------------------------------|
