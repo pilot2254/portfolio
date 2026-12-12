@@ -13,7 +13,7 @@ export const site = {
   cfAnalyticsToken: "",
   avatar: "https://avatars.githubusercontent.com/u/109202734?s=240&v=4",
   // put the PDF in public/ under this name; the CV links only show up once the file exists
-  // cv: "/Michal Flaska CV.pdf",
+  cv: null, // "/Michal Flaska CV.pdf"
 };
 
 export const socials = [

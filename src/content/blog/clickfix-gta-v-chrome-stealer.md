@@ -6,7 +6,7 @@ tags: ["malware", "reverse engineering"]
 related: ["how-to-start-reverse-engineering", "reverse-engineering-tools-i-use"]
 # Open items:
 # CHECK 4: look up tophelmetcams.com, payload SHA-256 and imphash on VirusTotal / URLhaus / MalwareBazaar / ThreatFox (abuse.ch needs a browser, it blocks scripts). Update "So what is it?" if there's a match.
-# CHECK 6: all reported 2026-12-12 (NameSilo, Cloudflare, UFO Technologies, GCS, URLhaus). Add outcomes to "Reporting" as replies come in.
+# CHECK 6: all reported 2026-12-12 (NameSilo, Cloudflare x2, Namecheap, UFO Technologies, GCS, URLhaus, Safe Browsing). Add outcomes to "Reporting" as replies come in.
 # Decide whether to publish the scripts (e.g. a GitHub repo linked from the Appendix). Don't publish samples.
 # Malicious URLs are real links marked "unsafe" (warning dialog before opening). Never defang.
 ---
@@ -434,19 +434,24 @@ What I can say with evidence is that it's a **modern infostealer/loader hybrid**
 
 ## Reporting
 
-On 2026-12-12 I reported the infrastructure to everyone who could take part of it down:
+Everything above was live on 2026-12-11. On 2026-12-12 I reported the infrastructure to everyone who could take part of it down:
 
 | Reported to                                  | What                                  | Why                                                 |
 |----------------------------------------------|---------------------------------------|-----------------------------------------------------|
 | **NameSilo**                                 | `tophelmetcams.com`                   | Registrar of the C2 domain                          |
 | **Cloudflare**                               | `tophelmetcams.com`                   | The domain uses Cloudflare's nameservers            |
+| **Namecheap**                                | `otakuprofitlab.pics`                 | Registrar of the fake Cloudflare check domain       |
+| **Cloudflare**                               | `otakuprofitlab.pics`                 | Proxies the fake check, which impersonates Cloudflare |
+| **Google Safe Browsing**                     | the fake Cloudflare check URL         | Gets it blocked in Chrome                           |
 | **UFO Technologies Ltd** (AS201738)          | `109.238.86.112`                      | Hosts the C2 server                                 |
 | **Global Connectivity Solutions** (AS215540) | `93.94.52.22`                         | Hosts the delivery server (Stages 1–3)              |
 | **URLhaus** (abuse.ch)                       | the Stage 3 URL and both C2 endpoints | Feeds blocklists used by a lot of security products |
 
 Every report had the hashes, the URLs and a link to this post.
 
-Cloudflare answered within minutes that it doesn't serve the content. The domain uses Cloudflare only for DNS, not its proxy, and resolves straight to the real server, `109.238.86.112`. That's how the C2 IP ended up in the IOCs. I'll update this section if anything happens to the domain or the servers.
+Cloudflare answered within minutes that it doesn't serve the content. The domain uses Cloudflare only for DNS, not its proxy, and resolves straight to the real server, `109.238.86.112`. That's how the C2 IP ended up in the IOCs. The fake check is different: `otakuprofitlab.pics` (registered at Namecheap on 2026-12-07, a day before the C2 domain) *is* behind Cloudflare's proxy. That report came back with "no longer accessible": the tokenized URL from 2026-12-11 was already dead by the time they checked. That's the whole point of rotating subdomains and per-visit tokens. By the time anyone reports a URL, it's gone.
+
+NameSilo sent a canned reply: they're "solely the registrar" and don't control the site's content. It came with a list of UDRP providers, DMCA tips and advice to use antivirus. None of that fits a domain that runs a stealer's C2. I'll update this section if anything happens to the domain or the servers.
 
 ## IOCs
 
@@ -455,6 +460,7 @@ Cloudflare answered within minutes that it doesn't serve the content. The domain
 | Type   | Indicator                                                                                                           | Role                                |
 |--------|---------------------------------------------------------------------------------------------------------------------|-------------------------------------|
 | URL    | [https://bigpicture.playtab.fun/game/gta-5](https://bigpicture.playtab.fun/game/gta-5 "unsafe: lure site")          | Lure site (fake browser game)       |
+| Domain | `otakuprofitlab.pics` (Namecheap, Cloudflare proxy)                                                                 | Fake Cloudflare check domain        |
 | URL    | `https://rtlevd.otakuprofitlab.pics/?<token>`                                                                       | Fake Cloudflare ClickFix page       |
 | IP     | `93.94.52.22` (written `1566454806`)                                                                                | Delivery server                     |
 | URL    | `http://93.94.52.22/670?<token>`, `/671?<token>`                                                                    | Stage 1, Stage 2 (per-visit tokens) |
@@ -480,17 +486,17 @@ Cloudflare answered within minutes that it doesn't serve the content. The domain
 
 ### Hashes (SHA-256)
 
-| Artifact                           | Bytes     | SHA-256                                                                 |
-|------------------------------------|-----------|-------------------------------------------------------------------------|
-| w46j.bba (encrypted Stage 3)       | 8,336,496 | `6bf967988794651e3431ef0e36fc6b5f5dda6ffc795881590ada7f1eef4841bd`      |
-| Stage 3 shellcode                  | 8,336,464 | `8b11906acb9f5a0dc7797259c56b49fcfb870cad531eff2da8886e693d101d0d`      |
-| Stage 4 program                    | 8,332,800 | `d0db4dc9d4625004f9cb3df3d4cc47db7ca0a14d4ef97fc971ab70df713638b2`      |
-| Stage 5 encrypted buffer           | 567,536   | `efd36a385d1633a6bd0764624cbccaa501dbdcd305a072ce427a476e5f1ee13b`      |
-| Stage 5 decrypted (reversed) image | 567,456   | `31d9515e34c570eebe25e74dbfa1eed2acf90b2b784c0f48d92a3b1e5bef2460`      |
-| **Final payload**                  | 500,736   | `4853744d86791446685bf0506910eb7cf8db9e4f4a3a28216b5d489710edf267`      |
-| ABE shellcode (decrypted)          | 6,640     | `c318d3e2460fe620db1b618a50067336ec5af3657f3e15fe6b07654cfaed236d`      |
-| x64 loader stub (decrypted)        | 3,024     | `651d76e1a1e36b273fa5cf9226daca09faf117d55a1dc3649540023ba5c35931`      |
-| x86 loader shellcode (decrypted)   | 2,505     | `3a4881fb217a1b3931e3195ab049100298d90499db9e1975e702374252887eb7`      |
+| Artifact                           | Bytes     | SHA-256                                                            |
+|------------------------------------|-----------|--------------------------------------------------------------------|
+| w46j.bba (encrypted Stage 3)       | 8,336,496 | `6bf967988794651e3431ef0e36fc6b5f5dda6ffc795881590ada7f1eef4841bd` |
+| Stage 3 shellcode                  | 8,336,464 | `8b11906acb9f5a0dc7797259c56b49fcfb870cad531eff2da8886e693d101d0d` |
+| Stage 4 program                    | 8,332,800 | `d0db4dc9d4625004f9cb3df3d4cc47db7ca0a14d4ef97fc971ab70df713638b2` |
+| Stage 5 encrypted buffer           | 567,536   | `efd36a385d1633a6bd0764624cbccaa501dbdcd305a072ce427a476e5f1ee13b` |
+| Stage 5 decrypted (reversed) image | 567,456   | `31d9515e34c570eebe25e74dbfa1eed2acf90b2b784c0f48d92a3b1e5bef2460` |
+| **Final payload**                  | 500,736   | `4853744d86791446685bf0506910eb7cf8db9e4f4a3a28216b5d489710edf267` |
+| ABE shellcode (decrypted)          | 6,640     | `c318d3e2460fe620db1b618a50067336ec5af3657f3e15fe6b07654cfaed236d` |
+| x64 loader stub (decrypted)        | 3,024     | `651d76e1a1e36b273fa5cf9226daca09faf117d55a1dc3649540023ba5c35931` |
+| x86 loader shellcode (decrypted)   | 2,505     | `3a4881fb217a1b3931e3195ab049100298d90499db9e1975e702374252887eb7` |
 
 Final payload: MD5 `ba7212bb98131c3c27ee3d95f4481174`, imphash `0d510bb2bec6e3064190bb36b9ec0ba7`.
 Stage 4: imphash `791251b8bef78a001e6f932df4ccc24b`.
