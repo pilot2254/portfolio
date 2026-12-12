@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import PostList from "../../components/PostList.astro";
+import PostStats from "../../components/PostStats.astro";
 import { getListedPosts } from "../../lib/posts";
 
 const posts = await getListedPosts();
@@ -29,6 +29,7 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
               <a href={`/blog/${p.id}/`}>
                 <time datetime={p.data.date.toISOString()}>{p.data.date.toISOString().slice(5, 10)}</time>
                 <span class="post-title">{p.data.title}</span>
+                <PostStats post={p} />
               </a>
             </li>
           ))}
@@ -77,7 +78,13 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
   }
 
   .year .post-list a {
-    grid-template-columns: 3.5rem 1fr;
+    grid-template-columns: 3.5rem 1fr auto;
+  }
+
+  @media (max-width: 520px) {
+    .year .post-list a {
+      grid-template-columns: 1fr auto;
+    }
   }
 </style>
 

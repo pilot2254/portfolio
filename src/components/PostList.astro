@@ -1,5 +1,6 @@
 ---
 import { formatDate, type Post } from "../lib/posts";
+import PostStats from "./PostStats.astro";
 interface Props {
   posts: Post[];
 }
@@ -13,6 +14,7 @@ const { posts } = Astro.props;
         <a href={`/blog/${p.id}/`}>
           <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
           <span class="post-title">{p.data.title}</span>
+          <PostStats post={p} />
         </a>
       </li>
     ))

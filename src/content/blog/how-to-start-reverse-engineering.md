@@ -4,7 +4,6 @@ date: "2026-01-05" # yy mm dd
 description: "The roadmap I wish I had when I started: what to learn first, which tools to use, and where to practice."
 related: ["reverse-engineering-tools-i-use", "how-to-start-game-hacking", "the-right-way-to-learn-a-programming-language", "pointers-in-cpp"]
 tags: ["reverse engineering"]
-draft: true
 ---
 
 Reverse engineering is hard as fuck. I got serious about it in mid-2025, because game dev and web dev started to feel too surface level and I wanted to know what actually happens after my code compiles.

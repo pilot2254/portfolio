@@ -2,8 +2,10 @@
 import Base from "../layouts/Base.astro";
 import { site, socials } from "../data/site";
 import { ageFrom } from "../lib/age";
+import { existsSync } from "node:fs";
 
 const age = ageFrom(site.birthday);
+const hasCv = existsSync(`public${site.cv}`);
 
 const skills = [
   { group: "Languages", items: ["C++", "C", "C#", "x64 & x86 assembly"] },
@@ -78,6 +80,7 @@ const timeline = [
     <p>
       Email is the best way to reach me: <a href={`mailto:${site.email}`}>{site.email}</a>
     </p>
+    {hasCv && <p>My CV is here: <a href={site.cv} target="_blank" rel="noopener">CV (PDF)</a></p>}
     <ul class="socials">
       {
         socials.map((s) => (

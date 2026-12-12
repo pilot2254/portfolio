@@ -1,6 +1,7 @@
 // Read counter for blog posts. Everything except /api/* is served straight
 // from the static build (see run_worker_first in wrangler.jsonc).
 //
+//   GET  /api/reads         -> { reads: { <slug>: count, ... } }  (for post lists)
 //   GET  /api/reads/<slug>  -> { reads }
 //   POST /api/reads/<slug>  -> counts one read (once per visitor per post per day), then { reads }
 //
@@ -14,6 +15,7 @@ interface D1Result {
 interface D1Statement {
   bind(...values: unknown[]): D1Statement;
   first<T>(): Promise<T | null>;
+  all<T>(): Promise<{ results: T[] }>;
   run(): Promise<D1Result>;
 }
 interface D1Database {
@@ -82,6 +84,18 @@ async function countRead(req: Request, env: Env, slug: string) {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+
+    if (/^\/api\/reads\/?$/.test(url.pathname) && req.method === "GET") {
+      try {
+        await ensureSchema(env.DB);
+        const { results } = await env.DB.prepare("SELECT slug, count FROM reads").all<{ slug: string; count: number }>();
+        return json({ reads: Object.fromEntries(results.map((r) => [r.slug, r.count])) });
+      } catch (e) {
+        console.error("reads", e);
+        return json({ error: "unavailable" }, 503);
+      }
+    }
+
     const match = url.pathname.match(SLUG);
     if (!match) {
       return url.pathname.startsWith("/api/") ? json({ error: "not found" }, 404) : env.ASSETS.fetch(req);

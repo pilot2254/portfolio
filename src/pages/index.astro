@@ -6,7 +6,9 @@ import Zoom from "../components/Zoom.astro";
 import { getListedPosts } from "../lib/posts";
 import { projects } from "../data/projects";
 import { site } from "../data/site";
+import { existsSync } from "node:fs";
 
+const hasCv = existsSync(`public${site.cv}`);
 const posts = (await getListedPosts()).slice(0, 6);
 const featured = projects.filter((p) => p.featured);
 ---
@@ -21,7 +23,7 @@ const featured = projects.filter((p) => p.featured);
     </p>
     <p class="dim">
       If you're hiring, or you just want to talk about any of this, email me at{" "}
-      <a href={`mailto:${site.email}`}>{site.email}</a>.
+      <a href={`mailto:${site.email}`}>{site.email}</a>.{hasCv && <> Here's my <a href={site.cv} target="_blank" rel="noopener">CV</a>.</>}
     </p>
   </section>
 

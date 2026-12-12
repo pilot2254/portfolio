@@ -3,10 +3,11 @@ import "katex/dist/katex.min.css";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import PostList from "../../components/PostList.astro";
+import PostStats from "../../components/PostStats.astro";
 import Toc from "../../components/Toc.astro";
 import CodeBlocks from "../../components/CodeBlocks.astro";
 import UnsafeLinks from "../../components/UnsafeLinks.astro";
-import { getAllPosts, getListedPosts, readingTime, formatDate, type Post } from "../../lib/posts";
+import { getAllPosts, getListedPosts, formatDate, type Post } from "../../lib/posts";
 
 export async function getStaticPaths() {
   const posts = await getAllPosts();
@@ -45,8 +46,8 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
   <article data-pagefind-body={post.data.unlisted ? undefined : ""}>
     <header>
       <p class="meta">
-        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, "long")}</time>,{" "}
-        {readingTime(post.body)}<span class="reads" data-reads={post.id} hidden></span>
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, "long")}</time>
+        <PostStats post={post} count />
       </p>
       <h1>{post.data.title}</h1>
       {
@@ -90,6 +91,10 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
   }
 
   .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
     color: var(--text-faint);
     font-size: 0.9rem;
     margin: 0 0 0.75rem;
@@ -132,36 +137,6 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
 <script>
   import { openZoom } from "../../lib/zoom";
 
-  // read counter (worker/index.ts). The worker only counts a visitor once a
-  // day per post; localStorage just saves the extra POST on reloads.
-  async function showReads() {
-    const el = document.querySelector<HTMLElement>("[data-reads]");
-    const slug = el?.dataset.reads;
-    if (!el || !slug || import.meta.env.DEV) return;
-
-    const key = `read:${slug}`;
-    const today = new Date().toISOString().slice(0, 10);
-    let counted = false;
-    try {
-      counted = localStorage.getItem(key) === today;
-    } catch {}
-    const count = !counted && !navigator.webdriver;
-
-    try {
-      const res = await fetch(`/api/reads/${slug}`, { method: count ? "POST" : "GET" });
-      if (!res.ok) return;
-      const { reads } = (await res.json()) as { reads: number };
-      if (count) {
-        try {
-          localStorage.setItem(key, today);
-        } catch {}
-      }
-      if (!reads || !el.isConnected) return;
-      el.textContent = `, ${reads.toLocaleString("en-US")} ${reads === 1 ? "read" : "reads"}`;
-      el.hidden = false;
-    } catch {}
-  }
-
   // runs on first load and after every client-side page switch
   document.addEventListener("astro:page-load", () => {
     // clicking a heading's # copies the link to that section
@@ -170,8 +145,6 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
         navigator.clipboard?.writeText(a.href).catch(() => {});
       });
     });
-
-    showReads();
 
     // click an image to see it full size; arrows go through the post's images
     const imgs = [...document.querySelectorAll<HTMLImageElement>(".prose img")];

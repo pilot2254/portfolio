@@ -1,0 +1,31 @@
+---
+// "5 min read · 120 reads", right-aligned next to a post's date.
+// `count` is for the post page itself: that one counts the read, lists only show totals.
+import { readingTime, type Post } from "../lib/posts";
+
+interface Props {
+  post: Post;
+  count?: boolean;
+}
+const { post, count = false } = Astro.props;
+---
+
+<span class="post-stats">
+  <span>{readingTime(post.body)}</span>
+  {
+    count ? (
+      <span class="post-reads" data-reads={post.id} hidden />
+    ) : (
+      <span class="post-reads" data-reads-list={post.id} hidden />
+    )
+  }
+</span>
+
+<script>
+  import { countRead, fillReadsList } from "../lib/reads";
+  // runs on first load and after every client-side page switch
+  document.addEventListener("astro:page-load", () => {
+    countRead();
+    fillReadsList();
+  });
+</script>

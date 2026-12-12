@@ -4,7 +4,6 @@ date: "2025-12-23"
 description: "The tools I use for reverse engineering and game hacking, and why I picked them."
 related: ["how-to-start-reverse-engineering", "how-to-start-game-hacking", "the-right-way-to-learn-a-programming-language"]
 tags: ["reverse engineering"]
-draft: true
 ---
 
 I've been doing reverse engineering since November 2024. I'm still pretty early, but I've tried enough tools to have opinions. It's all personal preference though, ask someone else and you'll get a different list.

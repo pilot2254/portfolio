@@ -12,6 +12,8 @@ export const site = {
   // Only fill it in if you switch Cloudflare to "Enable with JS Snippet installation"; never both, or visits count twice.
   cfAnalyticsToken: "",
   avatar: "https://avatars.githubusercontent.com/u/109202734?s=240&v=4",
+  // put the PDF in public/ under this name; the CV links only show up once the file exists
+  // cv: "/Michal Flaska CV.pdf",
 };
 
 export const socials = [
@@ -20,7 +22,7 @@ export const socials = [
   { name: "Twitter", href: "https://twitter.com/pilot2254", handle: "@pilot2254" },
   { name: "Discord", href: "https://discord.com/users/806496372093616128", handle: "@pilot2254" },
   //{ name: "Telegram", href: "https://t.me/michalflaska", handle: "@michalflaska" },
-  { name: "Steam", href: "https://steamcommunity.com/id/pilot2254", handle: "id/pilot2254" },
-  { name: "PayPal", href: "https://paypal.me/pilot2254", handle: "@pilot2254" },
+  //{ name: "Steam", href: "https://steamcommunity.com/id/pilot2254", handle: "id/pilot2254" },
+  //{ name: "PayPal", href: "https://paypal.me/pilot2254", handle: "@pilot2254" },
   //{ name: "Ko-fi", href: "https://ko-fi.com/pilot2254", handle: "pilot2254" },
 ];

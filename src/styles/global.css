@@ -159,10 +159,29 @@ h4 {
 
 .post-list a {
   display: grid;
-  grid-template-columns: 6.5rem 1fr;
+  grid-template-columns: 6.5rem 1fr auto;
   gap: 1rem;
   padding: 0.7rem 0;
   text-decoration: none;
+}
+
+/* "5 min read · 120 reads", on post lists and under a post's title */
+.post-stats {
+  display: inline-flex;
+  gap: 0.45em;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.post-list .post-stats {
+  padding-top: 0.1rem;
+}
+
+.post-stats .post-reads::before {
+  content: "·";
+  margin-right: 0.45em;
 }
 
 .post-list time {
@@ -181,9 +200,15 @@ h4 {
 }
 
 @media (max-width: 520px) {
+  /* date and stats on one line, title underneath */
   .post-list a {
-    grid-template-columns: 1fr;
-    gap: 0;
+    grid-template-columns: 1fr auto;
+    gap: 0 1rem;
+  }
+
+  .post-list .post-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }
 
