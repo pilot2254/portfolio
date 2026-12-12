@@ -6,19 +6,19 @@ import { ageFrom } from "../lib/age";
 const age = ageFrom(site.birthday);
 
 const skills = [
-  { group: "Languages", items: ["C++", "C", "C#", "x86 assembly", "TypeScript"] },
-  { group: "Engines", items: ["Unreal Engine 5", "Unity", "Godot"] },
-  { group: "Reversing", items: ["x64dbg", "IDA", "Ghidra", "Cheat Engine", "dnSpyEx"] },
-  { group: "Other", items: ["Windows API", "WDK", "OpenGL", "ImGui", "Blender"] },
+  { group: "Languages", items: ["C++", "C", "C#", "x64 & x86 assembly"] },
+  { group: "Game Engines", items: ["Unreal Engine 5", "Unity", "Godot"] },
+  { group: "Reverse Engineering", items: ["x64dbg", "IDA", "Cheat Engine", "dnSpyEx"] },
+  { group: "Other", items: ["Windows API", "Visual Studio", "ImGui", "Blender"] },
 ];
 
 const timeline = [
-  { when: "2020", what: "Started programming with web development: JavaScript, React, Next.js." },
+  { when: "2020", what: "Got into programming with web development - JavaScript, React, Next.js." },
   { when: "2023", what: "Started RedFox Studios, a small team making games." },
   { when: "2024", what: "Started studying game development at Skyro. Picked up Unity and Unreal." },
   { when: "late 2024", what: "Got into reverse engineering through Cheat Engine and game internals." },
   { when: "2025", what: "Dropped web dev. Moved to C++, Windows internals and crackmes." },
-  { when: "2026", what: "Mostly UE5 C++, graphics experiments, and reverse engineering malware." },
+  { when: "2026", what: "Mostly UE5 C++, graphics experiments, and reverse engineering games and malware. For educational purposes." },
 ];
 ---
 
@@ -60,7 +60,7 @@ const timeline = [
   </section>
 
   <section class="section">
-    <h2 class="label">What I work with</h2>
+    <h2 class="label">What I work with (right now)</h2>
     <dl class="skills">
       {
         skills.map((s) => (
