@@ -6,7 +6,7 @@ tags: ["malware", "reverse engineering"]
 related: ["how-to-start-reverse-engineering", "reverse-engineering-tools-i-use"]
 # Open items:
 # CHECK 4: look up tophelmetcams.com, payload SHA-256 and imphash on VirusTotal / URLhaus / MalwareBazaar / ThreatFox (abuse.ch needs a browser, it blocks scripts). Update "So what is it?" if there's a match.
-# CHECK 6: NameSilo and Cloudflare reported 2026-12-12. Still to report: 93.94.52.22 (abuse@globconnex.com), URLhaus. Add each to "Reporting" once sent, plus any outcome.
+# CHECK 6: all reported 2026-12-12 (NameSilo, Cloudflare, UFO Technologies, GCS, URLhaus). Add outcomes to "Reporting" as replies come in.
 # Decide whether to publish the scripts (e.g. a GitHub repo linked from the Appendix). Don't publish samples.
 # Malicious URLs are real links marked "unsafe" (warning dialog before opening). Never defang.
 ---
@@ -430,15 +430,23 @@ There are two more embedded blobs:
 
 **Unidentified.** I compared what I could against the families that usually sit behind ClickFix (Lumma, StealC, Vidar, Rhadamanthys, Amatera/ACR), and their documented C2 formats and config layouts don't match `nfront.php` / `nback.php`, hex-token JSON keys and RC4+Base64 bodies. And I'm not gonna name a family based on vibes.
 
-What I can say with evidence is that it's a **modern infostealer/loader hybrid**, built in C++ with MSVC, compiled days before delivery (the C2 domain was registered at NameSilo on 2026-12-08, the same day the payload was compiled, and sits behind Cloudflare), protected by decoy imports and three home-made string schemes, and it ships its own Chrome App-Bound Encryption bypass.
+What I can say with evidence is that it's a **modern infostealer/loader hybrid**, built in C++ with MSVC, compiled days before delivery (the C2 domain was registered at NameSilo on 2026-12-08, the same day the payload was compiled, and uses Cloudflare for DNS), protected by decoy imports and three home-made string schemes, and it ships its own Chrome App-Bound Encryption bypass.
 
 ## Reporting
 
-On 2026-12-12 I reported tophelmetcams.com to:
-- its registrar, **NameSilo**
-- **Cloudflare**, which proxies the domain and hides the real host behind it
+On 2026-12-12 I reported the infrastructure to everyone who could take part of it down:
 
-Both reports had the payload hash, the C2 URLs and a link to this post. I'll update this section if anything happens to the domain.
+| Reported to                                  | What                                  | Why                                                 |
+|----------------------------------------------|---------------------------------------|-----------------------------------------------------|
+| **NameSilo**                                 | `tophelmetcams.com`                   | Registrar of the C2 domain                          |
+| **Cloudflare**                               | `tophelmetcams.com`                   | The domain uses Cloudflare's nameservers            |
+| **UFO Technologies Ltd** (AS201738)          | `109.238.86.112`                      | Hosts the C2 server                                 |
+| **Global Connectivity Solutions** (AS215540) | `93.94.52.22`                         | Hosts the delivery server (Stages 1–3)              |
+| **URLhaus** (abuse.ch)                       | the Stage 3 URL and both C2 endpoints | Feeds blocklists used by a lot of security products |
+
+Every report had the hashes, the URLs and a link to this post.
+
+Cloudflare answered within minutes that it doesn't serve the content. The domain uses Cloudflare only for DNS, not its proxy, and resolves straight to the real server, `109.238.86.112`. That's how the C2 IP ended up in the IOCs. I'll update this section if anything happens to the domain or the servers.
 
 ## IOCs
 
@@ -446,13 +454,14 @@ Both reports had the payload hash, the C2 URLs and a link to this post. I'll upd
 
 | Type   | Indicator                                                                                                           | Role                                |
 |--------|---------------------------------------------------------------------------------------------------------------------|-------------------------------------|
-| URL    | [https://bigpicture.playtab.fun/game/gta-5](https://bigpicture.playtab.fun/game/gta-5 "unsafe: lure site")    | Lure site (fake browser game)       |
+| URL    | [https://bigpicture.playtab.fun/game/gta-5](https://bigpicture.playtab.fun/game/gta-5 "unsafe: lure site")          | Lure site (fake browser game)       |
 | URL    | `https://rtlevd.otakuprofitlab.pics/?<token>`                                                                       | Fake Cloudflare ClickFix page       |
 | IP     | `93.94.52.22` (written `1566454806`)                                                                                | Delivery server                     |
 | URL    | `http://93.94.52.22/670?<token>`, `/671?<token>`                                                                    | Stage 1, Stage 2 (per-visit tokens) |
 | URL    | [http://93.94.52.22/yrjrs/w46j.bba](http://93.94.52.22/yrjrs/w46j.bba "unsafe: encrypted Stage 3 payload download") | Encrypted Stage 3                   |
 | URL    | `https://ipinfo.io/what-is-my-ip`                                                                                   | Abused for the sandbox check        |
 | Domain | [tophelmetcams.com](https://tophelmetcams.com "unsafe: C2 server of the stealer")                                   | **C2**                              |
+| IP     | `109.238.86.112` (UFO Technologies Ltd, AS201738)                                                                   | **C2 server** (resolved 2026-12-12) |
 | URL    | [https://tophelmetcams.com/nfront.php](https://tophelmetcams.com/nfront.php "unsafe: C2 beacon endpoint")           | C2 beacon (POST)                    |
 | URL    | `https://tophelmetcams.com/nback.php?a=<…>`                                                                         | C2 secondary endpoint               |
 | UA     | `… Chrome/114.0.0.0 Safari/537.36 Vivaldi/5.3.2679.68`                                                              | C2 User-Agent                       |
