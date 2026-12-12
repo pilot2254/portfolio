@@ -46,7 +46,7 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
     <header>
       <p class="meta">
         <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, "long")}</time>,{" "}
-        {readingTime(post.body)}
+        {readingTime(post.body)}<span class="reads" data-reads={post.id} hidden></span>
       </p>
       <h1>{post.data.title}</h1>
       {
@@ -132,6 +132,36 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
 <script>
   import { openZoom } from "../../lib/zoom";
 
+  // read counter (worker/index.ts). The worker only counts a visitor once a
+  // day per post; localStorage just saves the extra POST on reloads.
+  async function showReads() {
+    const el = document.querySelector<HTMLElement>("[data-reads]");
+    const slug = el?.dataset.reads;
+    if (!el || !slug || import.meta.env.DEV) return;
+
+    const key = `read:${slug}`;
+    const today = new Date().toISOString().slice(0, 10);
+    let counted = false;
+    try {
+      counted = localStorage.getItem(key) === today;
+    } catch {}
+    const count = !counted && !navigator.webdriver;
+
+    try {
+      const res = await fetch(`/api/reads/${slug}`, { method: count ? "POST" : "GET" });
+      if (!res.ok) return;
+      const { reads } = (await res.json()) as { reads: number };
+      if (count) {
+        try {
+          localStorage.setItem(key, today);
+        } catch {}
+      }
+      if (!reads || !el.isConnected) return;
+      el.textContent = `, ${reads.toLocaleString("en-US")} ${reads === 1 ? "read" : "reads"}`;
+      el.hidden = false;
+    } catch {}
+  }
+
   // runs on first load and after every client-side page switch
   document.addEventListener("astro:page-load", () => {
     // clicking a heading's # copies the link to that section
@@ -140,6 +170,8 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
         navigator.clipboard?.writeText(a.href).catch(() => {});
       });
     });
+
+    showReads();
 
     // click an image to see it full size; arrows go through the post's images
     const imgs = [...document.querySelectorAll<HTMLImageElement>(".prose img")];
