@@ -15,11 +15,43 @@ const img = (dir: string, ...files: string[]) => files.map((f) => `/images/${dir
 
 // newest first inside each year; the projects page groups by year
 export const projects: Project[] = [
+  {
+    title: "FPV Drone Simulator",
+    year: 2027,
+    description: "FPV drone simulator game with customized unreal engine physics. Not just another game.",
+    tags: ["C++", "Unreal Engine"],
+    link: "https://fpvdronesim.redfox-studios.com/",
+    featured: true,
+  },
+  {
+    title: "RedFox' dashboard page",
+    year: 2027,
+    description: "Connected with RedFox' product page. Licenses that never expire, and every download in one account.",
+    tags: ["React", "Cloudflare", "CDN", "API"],
+    link: "https://my.redfox-studios.com/",
+    featured: true,
+  },
+  {
+    title: "RedFox' product page",
+    year: 2027,
+    description: "Home for the tools and assets we build for our own games, available for yours.",
+    tags: ["React", "Ecommerce", "Cloudflare"],
+    link: "https://products.redfox-studios.com/",
+    featured: true,
+  },
+
+
+
+
   // ---------------------------------------------------------------- 2026
+
+
+
+
   {
     title: "Realtime Black Hole Raytracer",
     year: 2026,
-    description: "Realtime black hole raytracer, rendered with OpenGL.",
+    description: "Realtime black hole raytracer to test claude capabilities after a long time, rendered with OpenGL.",
     tags: ["C++", "OpenGL", "ImGui"],
     github: "https://github.com/pilot2254/realtime-blackhole-raytracer",
     featured: true,
@@ -34,8 +66,7 @@ export const projects: Project[] = [
   {
     title: "logging",
     year: 2026,
-    description:
-      "Small header-only C++ logger: colored console output, file output, thread safe, std::format-style arguments, severity filtering and custom sinks.",
+    description: "Small header-only C++ logger: colored console output, file output, thread safe, std::format-style arguments, severity filtering and custom sinks.",
     tags: ["C++", "Library"],
     github: "https://github.com/pilot2254/logging",
   },
@@ -76,39 +107,32 @@ export const projects: Project[] = [
     github: "https://github.com/pilot2254/cpp_web",
     images: img("cpp_web", "1.png", "2.png"),
   },
-  {
-    title: "ue5_cpp_tutorial",
-    year: 2026,
-    description: "Learning Unreal's C++ API from the ground up, written so other people can follow along.",
-    tags: ["Unreal Engine 5", "C++"],
-    github: "https://github.com/michal-flaska/ue5_cpp_tutorial",
-  },
-  {
-    title: "Assembly Projects",
-    year: 2026,
-    description: "Small programs written in x86 assembly.",
-    tags: ["Assembly", "NASM"],
-    github: "https://github.com/pilot2254/asm_projects",
-  },
+
+
+
 
   // ---------------------------------------------------------------- 2025
-  {
-    title: "ioctl kernel driver",
-    year: 2025,
-    description: "Windows kernel driver that reads and writes the memory of any process through IOCTLs. A learning project for Windows internals.",
-    tags: ["C", "WDK", "Windows Kernel"],
-    github: "https://github.com/pilot2254/driver",
-    featured: true,
-  },
-  {
-    title: "Flux Archive",
-    year: 2025,
-    description: "Archiving tool with its own .flux format: packs files and folders, extracts them, and checks integrity with CRC32.",
-    tags: ["C++", "Windows API", "ImGui"],
-    github: "https://github.com/michal-flaska/flux-archive",
-    images: img("flux-archive", "1.png", "2.png"),
-    featured: true,
-  },
+
+
+
+
+  // {
+  //   title: "ioctl kernel driver",
+  //   year: 2025,
+  //   description: "Windows kernel driver that reads and writes the memory of any process through IOCTLs. A learning project for Windows internals.",
+  //   tags: ["C", "WDK", "Windows Kernel"],
+  //   github: "https://github.com/pilot2254/driver",
+  //   featured: true,
+  // },
+  // {
+  //   title: "Flux Archive",
+  //   year: 2025,
+  //   description: "Archiving tool with its own .flux format: packs files and folders, extracts them, and checks integrity with CRC32.",
+  //   tags: ["C++", "Windows API", "ImGui"],
+  //   github: "https://github.com/michal-flaska/flux-archive",
+  //   images: img("flux-archive", "1.png", "2.png"),
+  //   featured: true,
+  // },
   {
     title: "DaGoose",
     year: 2025,
@@ -120,18 +144,18 @@ export const projects: Project[] = [
   {
     title: "Contrast Bot",
     year: 2025,
-    description: "Discord bot written in TypeScript with an SQLite backend.",
+    description: "Discord bot written in TypeScript with an SQLite backend. Hosted on my Raspberry PI.",
     tags: ["TypeScript", "Node.js", "Discord.js", "SQLite"],
-    github: "https://github.com/contrast-bot/contrast-bot",
-    link: "https://contrast-bot.github.io",
+    github: "https://github.com/redfox-studios/contrast",
+    link: "https://contrast.redfox-studios.com/",
   },
-  {
-    title: "MAC Spoofer",
-    year: 2025,
-    description: "Windows utility that changes the MAC address of physical network adapters.",
-    tags: ["C++", "Windows API"],
-    github: "https://github.com/pilot2254/mac-spoofer",
-  },
+  // {
+  //   title: "MAC Spoofer",
+  //   year: 2025,
+  //   description: "Windows utility that changes the MAC address of physical network adapters.",
+  //   tags: ["C++", "Windows API"],
+  //   github: "https://github.com/pilot2254/mac-spoofer",
+  // },
   {
     title: "Task Cleaner",
     year: 2025,
@@ -139,24 +163,24 @@ export const projects: Project[] = [
     tags: ["C++", "ImGui", "Windows API"],
     github: "https://github.com/pilot2254/task-cleaner",
   },
-  {
-    title: "Message Encoder",
-    year: 2025,
-    description: "XOR message encoder and decoder with an ImGui front end, for Windows and Linux.",
-    tags: ["C++", "ImGui"],
-    github: "https://github.com/michal-flaska/message-encoder",
-  },
-  {
-    title: "Unnamed Translator",
-    year: 2025,
-    description: "Desktop app that turns normal text into internet shorthand.",
-    tags: ["C++", "ImGui"],
-    github: "https://github.com/michal-flaska/unnamed-translator",
-  },
+  // {
+  //   title: "Message Encoder",
+  //   year: 2025,
+  //   description: "XOR message encoder and decoder with an ImGui front end, for Windows and Linux.",
+  //   tags: ["C++", "ImGui"],
+  //   github: "https://github.com/michal-flaska/message-encoder",
+  // },
+  // {
+  //   title: "Unnamed Translator",
+  //   year: 2025,
+  //   description: "Desktop app that turns normal text into internet shorthand.",
+  //   tags: ["C++", "ImGui"],
+  //   github: "https://github.com/michal-flaska/unnamed-translator",
+  // },
   {
     title: "Auto Clicker",
     year: 2025,
-    description: "Minimal autoclicker on the Windows API, configured from an .ini file. No GUI, no dependencies.",
+    description: "My winapi learning project. Minimal autoclicker on the Windows API, configured from an .ini file. No GUI, no dependencies.",
     tags: ["C++", "Windows API"],
     github: "https://github.com/pilot2254/autoclicker",
   },
@@ -178,7 +202,7 @@ export const projects: Project[] = [
   {
     title: "C++ Projects",
     year: 2025,
-    description: "The small programs I wrote while learning C++.",
+    description: "The small programs I wrote while learning C++. (And assembly).",
     tags: ["C++"],
     github: "https://github.com/pilot2254/cpp_projects",
     images: img("cpp_projects", "1.png", "2.png"),
@@ -190,7 +214,7 @@ export const projects: Project[] = [
       "Final-year school project with RedFox Studios: a 3D platformer in Unreal Engine 5.4 inspired by Crash Bandicoot, with parkour and shard collecting. I did the game design, part of the art and the music.",
     tags: ["Unreal Engine 5", "Blueprints", "Game Design", "Team"],
     github: "https://github.com/redfox-studios/ShardDash",
-    link: "https://redfox-studios.github.io/ShardDash/",
+    link: "https://martinarthur.itch.io/shard-dash",
   },
   {
     title: "Czech Rocket Challenge 2025",
@@ -201,7 +225,14 @@ export const projects: Project[] = [
     github: "https://github.com/redfox-studios/czech-rocket-challenge-2025",
   },
 
+
+
+
   // ---------------------------------------------------------------- 2024
+
+
+
+
   {
     title: "Guitar Tone Finder",
     year: 2024,
@@ -227,7 +258,14 @@ export const projects: Project[] = [
     github: "https://github.com/pilot2254/steam-playtime-farmer",
   },
 
+
+
+
   // ---------------------------------------------------------------- 2023
+
+
+
+
   {
     title: "RedFox Studios",
     year: 2023,

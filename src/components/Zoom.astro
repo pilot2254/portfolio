@@ -3,11 +3,19 @@
 
   // screenshots open full size in an overlay instead of a new tab
   document.addEventListener("astro:page-load", () => {
-    document.querySelectorAll<HTMLAnchorElement>("a[data-zoom]").forEach((a) => {
-      a.addEventListener("click", (e) => {
-        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-        e.preventDefault();
-        openZoom(a.href, a.querySelector("img")?.alt ?? "");
+    // each project's screenshots form their own set for the arrow keys
+    document.querySelectorAll<HTMLElement>(".shots").forEach((shots) => {
+      const links = [...shots.querySelectorAll<HTMLAnchorElement>("a[data-zoom]")];
+      const items = links.map((a) => {
+        const img = a.querySelector("img");
+        return { src: a.href, alt: img?.alt ?? "", el: img };
+      });
+      links.forEach((a, i) => {
+        a.addEventListener("click", (e) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+          e.preventDefault();
+          openZoom(items, i);
+        });
       });
     });
   });

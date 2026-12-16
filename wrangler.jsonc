@@ -1,11 +1,30 @@
-// Cloudflare Workers static assets: serves the built site from ./dist
+// Cloudflare Workers: serves the built site from ./dist, and worker/index.ts
+// handles /api/* (the blog read counter, stored in D1) and videos (so seeking works)
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "michal-flaska-cc",
-  "compatibility_date": "2026-12-01",
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "michal-flaska-cc",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "404-page",
+		"html_handling": "auto-trailing-slash",
+		"run_worker_first": [
+			"/api/*",
+			"/*.mp4",
+			"/*.m4v",
+			"/*.webm",
+			"/*.mov"
+		]
+	},
+	// no database_id: `wrangler deploy` creates the database on first deploy,
+	// and the worker creates its tables on first use
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "blog-reads",
+			"database_id": "985531d1-70e6-49c1-be51-766383fdc223"
+		}
+	]
 }

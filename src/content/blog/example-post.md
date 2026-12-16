@@ -225,6 +225,25 @@ Put images in `public/images/blog/<post-file-name>/` and link them with an absol
 
 ![StackOverflow questions per month](/images/blog/stackoverflow-is-dying/graph.png)
 
+GIFs work the same way: `![what it shows](/images/blog/<post-file-name>/demo.gif)`.
+
+## Videos
+
+Same syntax as images, with an `.mp4` or `.webm` file. MP4 (H.264) plays everywhere. Cloudflare won't deploy files over 25 MB, so put longer videos on YouTube and embed them.
+
+```md
+![what it shows](/images/blog/my-post/demo.mp4)
+![what it shows](/images/blog/my-post/demo.mp4 "loop")
+```
+
+The first one gets a player. Click it and use space to play, ← → to skip 5 seconds, M to mute and F for full screen.
+
+![Test clip: a dot moving across the frame](/images/blog/example-post/demo.mp4)
+
+With `"loop"` it acts like a GIF: silent, repeating, plays only while it's on screen, click to pause. Use it instead of a real GIF when you can, the file is much smaller.
+
+![Test clip on a loop](/images/blog/example-post/demo.mp4 "loop")
+
 ## Math
 
 Inline math like $E = mc^2$ or $\sin(x)$ goes between single dollar signs. Block math goes between double ones:
