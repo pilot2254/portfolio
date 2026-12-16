@@ -56,7 +56,7 @@ GCC, Clang and MSVC also produce different assembly from the same code, and x86-
 
 There's no way around it. Decompilers help, but they're not perfect and you'll end up reading raw assembly at some point.
 
-```nasm
+```asm
 push rbp
 mov rbp, rsp
 mov dword ptr [rbp - 4], 0
