@@ -8,6 +8,7 @@ import { remarkCallouts } from "./src/lib/remark-callouts.mjs";
 import { rehypeHeadingAnchors } from "./src/lib/rehype-heading-anchors.mjs";
 import { remarkCodeTitles, shikiTitle } from "./src/lib/code-titles.mjs";
 import { rehypeUnsafeLinks } from "./src/lib/rehype-unsafe-links.mjs";
+import { rehypeVideos } from "./src/lib/rehype-videos.mjs";
 import { rehypeLazyImages } from "./src/lib/rehype-lazy-images.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 
@@ -62,7 +63,7 @@ export default defineConfig({
     shikiConfig: { theme: "one-dark-pro", wrap: false, transformers: [shikiTitle] },
     processor: unified({
       remarkPlugins: [remarkMath, remarkCallouts, remarkCodeTitles],
-      rehypePlugins: [rehypeKatex, rehypeHeadingAnchors, rehypeUnsafeLinks, rehypeLazyImages],
+      rehypePlugins: [rehypeKatex, rehypeHeadingAnchors, rehypeUnsafeLinks, rehypeVideos, rehypeLazyImages],
     }),
   },
 });

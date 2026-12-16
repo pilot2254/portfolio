@@ -1,5 +1,5 @@
 // Cloudflare Workers: serves the built site from ./dist, and worker/index.ts
-// handles /api/* (the blog read counter, stored in D1)
+// handles /api/* (the blog read counter, stored in D1) and videos (so seeking works)
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "michal-flaska-cc",
@@ -11,7 +11,11 @@
 		"not_found_handling": "404-page",
 		"html_handling": "auto-trailing-slash",
 		"run_worker_first": [
-			"/api/*"
+			"/api/*",
+			"/*.mp4",
+			"/*.m4v",
+			"/*.webm",
+			"/*.mov"
 		]
 	},
 	// no database_id: `wrangler deploy` creates the database on first deploy,

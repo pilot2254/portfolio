@@ -6,6 +6,7 @@ import PostList from "../../components/PostList.astro";
 import PostStats from "../../components/PostStats.astro";
 import Toc from "../../components/Toc.astro";
 import CodeBlocks from "../../components/CodeBlocks.astro";
+import VideoPlayer from "../../components/VideoPlayer.astro";
 import UnsafeLinks from "../../components/UnsafeLinks.astro";
 import { getAllPosts, getListedPosts, formatDate, type Post } from "../../lib/posts";
 
@@ -68,6 +69,7 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
     </div>
   </article>
   <CodeBlocks />
+  <VideoPlayer />
   <UnsafeLinks />
 
   {

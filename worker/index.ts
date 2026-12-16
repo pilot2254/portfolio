@@ -1,5 +1,5 @@
-// Read counter for blog posts. Everything except /api/* is served straight
-// from the static build (see run_worker_first in wrangler.jsonc).
+// Read counter for blog posts, and partial downloads for videos. Everything else
+// is served straight from the static build (see run_worker_first in wrangler.jsonc).
 //
 //   GET  /api/reads         -> { reads: { <slug>: count, ... } }  (for post lists)
 //   GET  /api/reads/<slug>  -> { reads }
@@ -29,6 +29,7 @@ interface Env {
 }
 
 const SLUG = /^\/api\/reads\/([a-z0-9-]{1,120})\/?$/;
+const VIDEO = /\.(mp4|m4v|webm|mov)$/i;
 const BOT = /bot|crawl|spider|slurp|preview|fetch|curl|wget|python|headless|lighthouse/i;
 
 let schemaReady: Promise<unknown> | null = null;
@@ -81,9 +82,42 @@ async function countRead(req: Request, env: Env, slug: string) {
   ]);
 }
 
+// Static assets ignore Range requests, but players need them to skip around in a
+// video, and Safari won't play one without them. So cut the asked part out here.
+// Assets can't be over 25 MB, so holding one in memory is fine.
+async function serveVideo(req: Request, env: Env) {
+  const res = await env.ASSETS.fetch(req);
+  if (res.status !== 200) return res;
+
+  const headers = new Headers(res.headers);
+  headers.set("accept-ranges", "bytes");
+
+  const range = req.headers.get("range")?.match(/^bytes=(\d*)-(\d*)$/);
+  const ifRange = req.headers.get("if-range");
+  const stale = ifRange !== null && ifRange !== res.headers.get("etag");
+  if (req.method !== "GET" || !range || (!range[1] && !range[2]) || stale) {
+    return new Response(res.body, { status: 200, headers });
+  }
+
+  const file = await res.arrayBuffer();
+  const size = file.byteLength;
+  headers.delete("content-length"); // set again from the new body
+
+  // "a-b", "a-" (to the end) or "-n" (the last n bytes)
+  const start = range[1] ? Number(range[1]) : Math.max(size - Number(range[2]), 0);
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+  if (start > end) {
+    headers.set("content-range", `bytes */${size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set("content-range", `bytes ${start}-${end}/${size}`);
+  return new Response(new Uint8Array(file, start, end - start + 1), { status: 206, headers });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    if (VIDEO.test(url.pathname)) return serveVideo(req, env);
 
     if (/^\/api\/reads\/?$/.test(url.pathname) && req.method === "GET") {
       try {

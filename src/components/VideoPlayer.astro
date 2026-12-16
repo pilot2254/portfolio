@@ -1,0 +1,233 @@
+---
+// Replaces the browser's controls on every video in a post with the site's own.
+// Looping clips ("loop" in markdown) get no controls: they play while on screen,
+// and a click pauses them.
+---
+
+<script>
+  const ICONS = {
+    play: "M7 4.5v15l12.5-7.5z",
+    pause: "M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z",
+    sound: "M3 9v6h4l5 4.5v-15L7 9zM14.5 8v8a4.5 4.5 0 0 0 0-8zM14.5 3.6v2.1a6.5 6.5 0 0 1 0 12.6v2.1a8.5 8.5 0 0 0 0-16.8z",
+    muted: "M3 9v6h4l5 4.5v-15L7 9zM21.5 9.9l-1.4-1.4-2.1 2.1-2.1-2.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4-2.1-2.1z",
+    full: "M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z",
+    exit: "M8 4h2v6H4V8h4zM14 4h2v4h4v2h-6zM4 14h6v6H8v-4H4zM14 14h6v2h-4v4h-2z",
+  };
+  const SPEEDS = [1, 1.5, 2, 0.5];
+
+  const button = (cls: string) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `video-btn ${cls}`;
+    return b;
+  };
+
+  const setIcon = (b: HTMLButtonElement, icon: keyof typeof ICONS, label: string) => {
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[icon]}"/></svg>`;
+    b.setAttribute("aria-label", label);
+    b.title = label;
+  };
+
+  const slider = (cls: string, label: string) => {
+    const s = document.createElement("input");
+    s.type = "range";
+    s.className = `video-range ${cls}`;
+    s.min = "0";
+    s.max = "1";
+    s.step = "any";
+    s.value = "0";
+    s.setAttribute("aria-label", label);
+    return s;
+  };
+
+  const setSlider = (s: HTMLInputElement, value: number) => {
+    s.value = String(value);
+    s.style.setProperty("--fill", `${value * 100}%`);
+  };
+
+  const clock = (t: number) => {
+    if (!Number.isFinite(t)) return "0:00";
+    const s = Math.floor(t % 60);
+    const m = Math.floor(t / 60) % 60;
+    const h = Math.floor(t / 3600);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  };
+
+  const toggle = (video: HTMLVideoElement) => {
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  };
+
+  // ---------- looping clips ----------
+  const onScreen = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const video = target as HTMLVideoElement;
+      if (!isIntersecting) video.pause();
+      else if (!video.dataset.stopped) video.play().catch(() => {});
+    }
+  });
+
+  function setupLoop(video: HTMLVideoElement) {
+    // keep normal controls for people who don't want things moving on their own
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    video.controls = false;
+    video.muted = true;
+    video.tabIndex = 0;
+    const stop = () => {
+      if (video.paused) delete video.dataset.stopped;
+      else video.dataset.stopped = "1";
+      toggle(video);
+    };
+    video.addEventListener("click", stop);
+    video.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      stop();
+    });
+    onScreen.observe(video);
+  }
+
+  // ---------- player ----------
+  function setupPlayer(video: HTMLVideoElement) {
+    const player = document.createElement("div");
+    player.className = "video is-paused";
+    player.tabIndex = 0;
+    player.setAttribute("role", "group");
+    player.setAttribute("aria-label", video.getAttribute("aria-label") || "Video");
+
+    const big = button("video-big");
+    const play = button("video-play");
+    const seek = slider("video-seek", "Seek");
+    const time = document.createElement("span");
+    time.className = "video-time";
+    const speed = button("video-speed");
+    const mute = button("video-mute");
+    const volume = slider("video-volume", "Volume");
+    const full = button("video-full");
+
+    const bar = document.createElement("div");
+    bar.className = "video-bar";
+    bar.append(play, seek, time, speed, mute, volume, full);
+
+    video.controls = false;
+    video.replaceWith(player);
+    player.append(video, big, bar);
+
+    // ---------- keep the controls in sync with the video ----------
+    const showTime = () => {
+      const { currentTime, duration } = video;
+      setSlider(seek, duration > 0 && Number.isFinite(duration) ? currentTime / duration : 0);
+      time.textContent = `${clock(currentTime)} / ${clock(duration)}`;
+      seek.setAttribute("aria-valuetext", `${clock(currentTime)} of ${clock(duration)}`);
+    };
+    const showPlaying = () => {
+      player.classList.toggle("is-paused", video.paused);
+      setIcon(play, video.paused ? "play" : "pause", video.paused ? "Play" : "Pause");
+    };
+    const showVolume = () => {
+      const silent = video.muted || video.volume === 0;
+      setIcon(mute, silent ? "muted" : "sound", silent ? "Unmute" : "Mute");
+      setSlider(volume, silent ? 0 : video.volume);
+    };
+    const showSpeed = () => {
+      speed.textContent = `${video.playbackRate}×`;
+      speed.setAttribute("aria-label", `Playback speed ${video.playbackRate}×`);
+      speed.title = "Playback speed";
+    };
+    const showFull = () => {
+      const on = document.fullscreenElement === player;
+      setIcon(full, on ? "exit" : "full", on ? "Exit full screen" : "Full screen");
+    };
+    const showError = () => {
+      player.classList.add("is-broken");
+      time.textContent = "Couldn't load this video";
+    };
+
+    for (const e of ["timeupdate", "seeking", "loadedmetadata", "durationchange"]) video.addEventListener(e, showTime);
+    for (const e of ["play", "pause", "ended"]) video.addEventListener(e, showPlaying);
+    video.addEventListener("volumechange", showVolume);
+    video.addEventListener("ratechange", showSpeed);
+    video.addEventListener("error", showError);
+    player.addEventListener("fullscreenchange", showFull);
+
+    setIcon(big, "play", "Play");
+    showTime();
+    showPlaying();
+    showVolume();
+    showSpeed();
+    showFull();
+    if (video.error) showError(); // failed before this script ran
+
+    // ---------- controls ----------
+    const seekBy = (s: number) => {
+      if (!Number.isFinite(video.duration)) return;
+      video.currentTime = Math.min(Math.max(video.currentTime + s, 0), video.duration);
+    };
+    const toggleMute = () => {
+      const silent = video.muted || video.volume === 0;
+      if (silent && video.volume === 0) video.volume = 1;
+      video.muted = !silent;
+    };
+    const toggleFull = () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (player.requestFullscreen) player.requestFullscreen().catch(() => {});
+      // iPhones can only put the video itself in full screen
+      else (video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }).webkitEnterFullscreen?.();
+    };
+
+    video.addEventListener("click", () => toggle(video));
+    big.addEventListener("click", () => {
+      toggle(video);
+      player.focus({ preventScroll: true }); // this button hides once the video plays
+    });
+    play.addEventListener("click", () => toggle(video));
+    mute.addEventListener("click", toggleMute);
+    full.addEventListener("click", toggleFull);
+    speed.addEventListener("click", () => {
+      video.playbackRate = SPEEDS[(SPEEDS.indexOf(video.playbackRate) + 1) % SPEEDS.length];
+    });
+    seek.addEventListener("input", () => {
+      if (Number.isFinite(video.duration)) video.currentTime = Number(seek.value) * video.duration;
+    });
+    volume.addEventListener("input", () => {
+      video.volume = Number(volume.value);
+      video.muted = false;
+    });
+
+    // shortcuts while the player has focus
+    player.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (key === " " && e.target instanceof HTMLButtonElement) return; // space presses the button
+      if (key.startsWith("arrow") && e.target === volume) return;
+      if (key === " " || key === "k") toggle(video);
+      else if (key === "arrowleft") seekBy(-5);
+      else if (key === "arrowright") seekBy(5);
+      else if (key === "m") toggleMute();
+      else if (key === "f") toggleFull();
+      else return;
+      e.preventDefault();
+    });
+
+    // hide the controls when the mouse rests on a playing video
+    let idle = 0;
+    const wake = () => {
+      player.classList.remove("is-idle");
+      clearTimeout(idle);
+      idle = window.setTimeout(() => player.classList.add("is-idle"), 2500);
+    };
+    for (const e of ["pointermove", "pointerdown", "keydown", "focusin"]) player.addEventListener(e, wake);
+    player.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && player.classList.add("is-idle"));
+    video.addEventListener("play", wake);
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLVideoElement>(".prose video").forEach((video) => {
+      if (video.dataset.ready) return;
+      video.dataset.ready = "1";
+      if (video.hasAttribute("data-loop")) setupLoop(video);
+      else setupPlayer(video);
+    });
+  });
+</script>

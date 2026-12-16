@@ -315,6 +315,187 @@ h4 {
   border-radius: 4px;
 }
 
+/* videos: the column's width, 16:9 until the real size is known */
+.prose video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto 16 / 9;
+  max-height: 80vh;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.prose video[data-loop] {
+  cursor: pointer;
+}
+
+.video {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.prose .video video {
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.video:fullscreen {
+  border: 0;
+  border-radius: 0;
+}
+
+.prose .video:fullscreen video {
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+
+.video-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1.5rem 0.5rem 0.4rem;
+  background: linear-gradient(transparent, rgb(8 8 8 / 0.85));
+  transition: opacity 0.2s;
+}
+
+.video.is-idle:not(.is-paused) {
+  cursor: none;
+}
+
+.video.is-idle:not(.is-paused) video {
+  cursor: none;
+}
+
+.video.is-idle:not(.is-paused) .video-bar:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.video-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.video-btn:hover {
+  background: var(--line-strong);
+}
+
+.video-btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: currentColor;
+}
+
+.video-speed {
+  min-width: 2.4rem;
+}
+
+.video-big {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 3.75rem;
+  height: 3.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgb(15 15 15 / 0.8);
+}
+
+.video-big:hover {
+  background: #222;
+}
+
+.video-big svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.video:not(.is-paused) .video-big,
+.video.is-broken :is(.video-big, .video-bar > :not(.video-time)) {
+  display: none;
+}
+
+.video-time {
+  flex: none;
+  padding: 0 0.25rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.video-range {
+  flex: 1;
+  min-width: 0;
+  height: 1.25rem;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.video-volume {
+  flex: 0 0 4rem;
+}
+
+.video-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--text) var(--fill, 0%), #ffffff40 var(--fill, 0%));
+}
+
+.video-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--text) var(--fill, 0%), #ffffff40 var(--fill, 0%));
+}
+
+.video-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.video-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+@media (max-width: 520px) {
+  /* phones have volume buttons */
+  .video-volume {
+    display: none;
+  }
+}
+
 .prose blockquote {
   margin-left: 0;
   margin-right: 0;
