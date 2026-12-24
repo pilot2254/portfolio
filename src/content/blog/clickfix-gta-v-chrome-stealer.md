@@ -2,7 +2,7 @@
 title: 'Reverse Engineering a ClickFix Malware Chain'
 date: "2026-12-11"
 description: "I was looking for the famous GTA V browser port and ended up on a fake Cloudflare check that wanted me to paste something into Win+R. So obviously I didn't, and took the whole thing apart instead. Six layers, one image stored backwards, and a Chrome cookie stealer at the end."
-tags: ["malware", "reverse engineering"]
+tags: ["reverse engineering"]
 related: ["how-to-start-reverse-engineering", "reverse-engineering-tools-i-use"]
 # Open items:
 # CHECK 4: look up tophelmetcams.com, payload SHA-256 and imphash on VirusTotal / URLhaus / MalwareBazaar / ThreatFox (abuse.ch needs a browser, it blocks scripts). Update "So what is it?" if there's a match.
