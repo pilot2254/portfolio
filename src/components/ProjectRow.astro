@@ -9,14 +9,15 @@ const { project: p, showYear = false } = Astro.props;
 
 <article class="project">
   <div class="head">
-    <h3>{p.title}</h3>
+    <h3>{p.slug ? <a href={`/projects/${p.slug}/`}>{p.title}</a> : p.title}</h3>
     {showYear && <span class="year faint">{p.year}</span>}
   </div>
   <p class="dim">{p.description}</p>
   <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
   {
-    (p.github || p.link) && (
+    (p.slug || p.github || p.link) && (
       <p class="links">
+        {p.slug && <a href={`/projects/${p.slug}/`}>Open</a>}
         {p.github && <a href={p.github} target="_blank" rel="noopener">Source</a>}
         {p.link && <a href={p.link} target="_blank" rel="noopener">Website</a>}
       </p>

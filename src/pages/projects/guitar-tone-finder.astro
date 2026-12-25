@@ -1,0 +1,192 @@
+---
+import Project from "../../layouts/Project.astro";
+import Choice from "../../components/Choice.astro";
+import Meter from "../../components/Meter.astro";
+---
+
+<Project slug="guitar-tone-finder">
+  <div data-pagefind-ignore>
+    <section class="card">
+      <p class="dim">Find every place on the fretboard where you can play</p>
+      <output id="tone" class="tone">-</output>
+      <Meter id="session" label="Session" />
+      <Meter id="timer" label="Next tone in" />
+      <button id="new-tone" class="btn" type="button">New tone</button>
+      <p id="message" class="dim message" role="status"></p>
+    </section>
+
+    <details class="section" open>
+      <summary class="label">Settings</summary>
+      <form id="settings">
+        <Choice name="notation" label="Notation" options={["European", "American"]} />
+        <Choice name="mode" label="Mode" options={["Manual", "Auto"]} />
+        <label id="interval" class="interval" hidden>
+          <span>New tone every <span id="interval-value">5</span> s</span>
+          <input type="range" name="seconds" min="3" max="15" value="5" />
+        </label>
+        <Choice name="session" label="Practice session" options={["Off", "On"]} />
+        <Choice name="repeats" label="Allow the same tone twice in a row" options={["No", "Yes"]} />
+      </form>
+    </details>
+  </div>
+
+  <section class="section">
+    <h2 class="label">How to use it</h2>
+    <ol class="steps">
+      <li>Press "New tone" to get a random tone, or let Auto mode change it for you.</li>
+      <li>Find all occurrences of that tone on your guitar fretboard.</li>
+      <li>Switch the notation if you need to. European B and H are American Bb and B.</li>
+      <li>Turn on Practice session to go through all 12 tones, one after another.</li>
+    </ol>
+  </section>
+</Project>
+
+<style>
+  .card {
+    display: grid;
+    gap: 1.25rem;
+    padding: 2rem 1.5rem 0.75rem;
+    text-align: center;
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  .card p {
+    margin: 0;
+  }
+
+  .tone {
+    font-size: 6rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .btn {
+    justify-self: center;
+  }
+
+  .message {
+    font-size: 0.85rem;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  .interval {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .interval[hidden] {
+    display: none;
+  }
+
+  .interval input {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+
+  .steps {
+    margin: 0;
+    padding-left: 1.3em;
+  }
+</style>
+
+<script>
+  // same 12 tones in both lists, so a tone keeps its position when the notation changes
+  const TONES = {
+    European: ["E", "F", "F#", "G", "G#", "A", "B", "H", "C", "C#", "D", "D#"],
+    American: ["E", "F", "Gb", "G", "Ab", "A", "Bb", "B", "C", "Db", "D", "Eb"],
+  };
+  const COUNT = TONES.European.length;
+
+  function start(form: HTMLFormElement) {
+    const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const button = el<HTMLButtonElement>("new-tone");
+    const setting = (name: string) => new FormData(form).get(name) as string;
+
+    let tone = -1; // position in TONES
+    let done = 0; // tones shown in this session
+    let left = 0; // seconds until the next tone
+    let timer: number | undefined;
+
+    function setMeter(id: string, text: string, value: number) {
+      el(id).querySelector("[data-value]")!.textContent = text;
+      el(id).querySelector("progress")!.value = value;
+    }
+
+    function showTone() {
+      el("tone").textContent = TONES[setting("notation") as keyof typeof TONES][tone];
+    }
+
+    function nextTone() {
+      el("message").textContent = "";
+      if (setting("session") === "On") {
+        if (done === COUNT) {
+          done = 0;
+          el("message").textContent = `Session complete, that was all ${COUNT} tones. Starting again.`;
+        }
+        tone = done++;
+        setMeter("session", `${done}/${COUNT}`, done / COUNT);
+      } else {
+        const previous = tone;
+        do tone = Math.floor(Math.random() * COUNT);
+        while (tone === previous && setting("repeats") === "No");
+      }
+      showTone();
+    }
+
+    function restartTimer() {
+      clearInterval(timer);
+      const auto = setting("mode") === "Auto";
+      const seconds = Number(setting("seconds"));
+      el("timer").hidden = el("interval").hidden = !auto;
+      el("interval-value").textContent = String(seconds);
+      button.disabled = auto;
+      if (!auto) return;
+
+      const show = () => setMeter("timer", `${left} s`, left / seconds);
+      left = seconds;
+      show();
+      timer = window.setInterval(() => {
+        left--;
+        if (left <= 0) {
+          nextTone();
+          left = seconds;
+        }
+        show();
+      }, 1000);
+    }
+
+    function restartSession() {
+      done = 0;
+      el("session").hidden = setting("session") === "Off";
+      nextTone();
+    }
+
+    button.addEventListener("click", nextTone);
+    form.addEventListener("input", (e) => {
+      const { name } = e.target as HTMLInputElement;
+      if (name === "notation") showTone();
+      if (name === "mode" || name === "seconds") restartTimer();
+      if (name === "session") {
+        restartSession();
+        restartTimer();
+      }
+    });
+
+    restartSession();
+    restartTimer();
+    // links swap the page without a reload, so the timer has to be stopped by hand
+    document.addEventListener("astro:before-swap", () => clearInterval(timer), { once: true });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    const form = document.querySelector<HTMLFormElement>("#settings");
+    if (form) start(form);
+  });
+</script>
