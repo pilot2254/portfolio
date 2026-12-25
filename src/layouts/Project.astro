@@ -1,0 +1,31 @@
+---
+// Page for a project that runs on this site. The title and description come from
+// src/data/projects.ts, the page itself only adds what's inside.
+import Base from "./Base.astro";
+import { projects } from "../data/projects";
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const project = projects.find((p) => p.slug === slug);
+if (!project) throw new Error(`No project with slug "${slug}" in src/data/projects.ts`);
+---
+
+<Base title={project.title} description={project.description} ogImage={`/og/project-${slug}.png`}>
+  <div data-pagefind-body>
+    <h1>{project.title}</h1>
+    <p class="dim intro">
+      {project.description}{" "}
+      {project.github && <a href={project.github} target="_blank" rel="noopener">Source</a>}
+    </p>
+    <slot />
+  </div>
+</Base>
+
+<style>
+  .intro {
+    margin: 0.75rem 0 2.5rem;
+  }
+</style>

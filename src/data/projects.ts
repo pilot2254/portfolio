@@ -5,6 +5,8 @@ export interface Project {
   tags: string[];
   github?: string;
   link?: string;
+  /** the project runs on this site: its page is src/pages/projects/<slug>.astro */
+  slug?: string;
   /** paths under /public, e.g. "/images/dagoose/1.png" */
   images?: string[];
   /** shown on the home page */
@@ -237,9 +239,9 @@ export const projects: Project[] = [
     title: "Guitar Tone Finder",
     year: 2024,
     description: "Web app for practicing note recognition on the guitar fretboard.",
-    tags: ["JavaScript", "Tailwind CSS"],
-    github: "https://github.com/pilot2254/guitar-tone-finder",
-    link: "https://pilot2254.github.io/guitar-tone-finder/",
+    tags: ["TypeScript", "Astro"],
+    slug: "guitar-tone-finder",
+    github: "https://github.com/pilot2254/portfolio/blob/dev/src/pages/projects/guitar-tone-finder.astro",
     images: img("guitar-tone-finder", "1.png"),
   },
   {
