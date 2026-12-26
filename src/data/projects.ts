@@ -9,37 +9,40 @@ export interface Project {
   slug?: string;
   /** paths under /public, e.g. "/images/dagoose/1.png" */
   images?: string[];
-  /** shown on the home page */
-  featured?: boolean;
+  /** not finished yet: listed first, under "In development" instead of a year */
+  inDevelopment?: boolean;
+  /** position on the home page (1 = first); leave it out to keep the project off it */
+  featured?: number;
 }
 
 const img = (dir: string, ...files: string[]) => files.map((f) => `/images/${dir}/${f}`);
 
-// newest first inside each year; the projects page groups by year
+// newest first inside each year; the projects page groups by year, unfinished ones on top
 export const projects: Project[] = [
   {
     title: "FPV Drone Simulator",
     year: 2027,
+    inDevelopment: true,
     description: "FPV drone simulator game with customized unreal engine physics. Not just another game.",
     tags: ["C++", "Unreal Engine"],
     link: "https://fpvdronesim.redfox-studios.com/",
-    featured: true,
+    featured: 1,
   },
   {
     title: "RedFox' dashboard page",
     year: 2027,
+    inDevelopment: true,
     description: "Connected with RedFox' product page. Licenses that never expire, and every download in one account.",
     tags: ["React", "Cloudflare", "CDN", "API"],
     link: "https://my.redfox-studios.com/",
-    featured: true,
   },
   {
     title: "RedFox' product page",
     year: 2027,
+    inDevelopment: true,
     description: "Home for the tools and assets we build for our own games, available for yours.",
     tags: ["React", "Ecommerce", "Cloudflare"],
     link: "https://products.redfox-studios.com/",
-    featured: true,
   },
 
 
@@ -56,7 +59,7 @@ export const projects: Project[] = [
     description: "Realtime black hole raytracer to test claude capabilities after a long time, rendered with OpenGL.",
     tags: ["C++", "OpenGL", "ImGui"],
     github: "https://github.com/pilot2254/realtime-blackhole-raytracer",
-    featured: true,
+    featured: 4,
   },
   {
     title: "seraph-fps",
@@ -78,6 +81,7 @@ export const projects: Project[] = [
     description: "My own C++ and x64 assembly library for Windows, a revival of an old one I wrote earlier.",
     tags: ["C++", "Assembly", "Library"],
     github: "https://github.com/pilot2254/mikelib",
+    featured: 3,
   },
   {
     title: "Bomberman3D",
@@ -85,7 +89,7 @@ export const projects: Project[] = [
     description: "School project: a 3D remake of the NES Bomberman, written in UE5 C++ and Blueprints.",
     tags: ["Unreal Engine 5", "C++", "Blueprints", "Blender", "Substance Painter"],
     github: "https://github.com/redfox-studios/Bomberman3D",
-    featured: true,
+    featured: 2,
   },
   {
     title: "Persona Combat System",

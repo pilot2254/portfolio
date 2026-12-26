@@ -1,16 +1,18 @@
 ---
 import type { Project } from "../data/projects";
+import { imageSize } from "../lib/image-size.mjs";
 interface Props {
   project: Project;
   showYear?: boolean;
 }
 const { project: p, showYear = false } = Astro.props;
+const shots = await Promise.all((p.images ?? []).map(async (src) => ({ src, ...(await imageSize(src)) })));
 ---
 
 <article class="project">
   <div class="head">
     <h3>{p.slug ? <a href={`/projects/${p.slug}/`}>{p.title}</a> : p.title}</h3>
-    {showYear && <span class="year faint">{p.year}</span>}
+    {showYear && <span class="year faint">{p.inDevelopment ? "In development" : p.year}</span>}
   </div>
   <p class="dim">{p.description}</p>
   <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
@@ -24,11 +26,11 @@ const { project: p, showYear = false } = Astro.props;
     )
   }
   {
-    p.images && p.images.length > 0 && (
+    shots.length > 0 && (
       <div class="shots">
-        {p.images.map((src, i) => (
+        {shots.map(({ src, width, height }, i) => (
           <a href={src} target="_blank" rel="noopener" data-zoom>
-            <img src={src} alt={`${p.title} screenshot ${i + 1}`} loading="lazy" decoding="async" />
+            <img src={src} alt={`${p.title} screenshot ${i + 1}`} width={width} height={height} loading="lazy" decoding="async" />
           </a>
         ))}
       </div>
@@ -51,6 +53,7 @@ const { project: p, showYear = false } = Astro.props;
 
   .year {
     font-size: 0.85rem;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 

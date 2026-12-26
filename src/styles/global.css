@@ -319,7 +319,6 @@ h4 {
 .prose img {
   display: block;
   flex: none;
-  width: auto;
   max-width: var(--img-max);
   border: 1px solid var(--line);
   border-radius: 4px;
