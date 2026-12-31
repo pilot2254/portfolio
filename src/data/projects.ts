@@ -20,21 +20,34 @@ const img = (dir: string, ...files: string[]) => files.map((f) => `/images/${dir
 // newest first inside each year; the projects page groups by year, unfinished ones on top
 export const projects: Project[] = [
   {
+    title: "SeraphFPS",
+    year: 2028,
+    inDevelopment: true,
+    description: "Multiplayer FPS in Unreal Engine 5.8, originally built for a friend but then i got more into it",
+    tags: ["Unreal Engine 5", "C++", "Multiplayer"],
+    //github: "https://github.com/pilot2254/seraph-fps",
+    link: "https://redfox-studios.com/games/seraph",
+    images: img("seraph", "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg", "6.jpg", "7.jpg", "8.jpg", "9.jpg", "10.jpg", "11.jpg"
+    ),
+    featured: 1,
+  },
+  {
     title: "FPV Drone Simulator",
     year: 2027,
     inDevelopment: true,
     description: "FPV drone simulator game with customized unreal engine physics. Not just another game.",
     tags: ["C++", "Unreal Engine"],
     link: "https://fpvdronesim.redfox-studios.com/",
-    featured: 1,
+    featured: 2,
   },
   {
     title: "RedFox' dashboard page",
     year: 2027,
     inDevelopment: true,
     description: "Connected with RedFox' product page. Licenses that never expire, and every download in one account.",
-    tags: ["React", "Cloudflare", "CDN", "API"],
+    tags: ["React", "Cloudflare", "Workers", "R2", "D1"],
     link: "https://my.redfox-studios.com/",
+    images: img("redfox-dashboard", "1.png", "2.png", "3.png", "4.png", "5.png", "6.png", "7.png"),
   },
   {
     title: "RedFox' product page",
@@ -43,6 +56,7 @@ export const projects: Project[] = [
     description: "Home for the tools and assets we build for our own games, available for yours.",
     tags: ["React", "Ecommerce", "Cloudflare"],
     link: "https://products.redfox-studios.com/",
+    images: img("redfox-products", "1.png", "2.png", "3.png"),
   },
 
 
@@ -59,14 +73,8 @@ export const projects: Project[] = [
     description: "Realtime black hole raytracer to test claude capabilities after a long time, rendered with OpenGL.",
     tags: ["C++", "OpenGL", "ImGui"],
     github: "https://github.com/pilot2254/realtime-blackhole-raytracer",
+    images: img("blackhole-raytracer", "1.png", "2.png", "3.png", "4.png", "5.png", "6.png"),
     featured: 4,
-  },
-  {
-    title: "seraph-fps",
-    year: 2026,
-    description: "Multiplayer FPS in Unreal Engine 5.8, built for a friend.",
-    tags: ["Unreal Engine 5", "C++", "Multiplayer"],
-    github: "https://github.com/pilot2254/seraph-fps",
   },
   {
     title: "logging",
@@ -74,6 +82,7 @@ export const projects: Project[] = [
     description: "Small header-only C++ logger: colored console output, file output, thread safe, std::format-style arguments, severity filtering and custom sinks.",
     tags: ["C++", "Library"],
     github: "https://github.com/pilot2254/logging",
+    images: img("logging", "1.png"),
   },
   {
     title: "mikelib",
@@ -81,7 +90,7 @@ export const projects: Project[] = [
     description: "My own C++ and x64 assembly library for Windows, a revival of an old one I wrote earlier.",
     tags: ["C++", "Assembly", "Library"],
     github: "https://github.com/pilot2254/mikelib",
-    featured: 3,
+    featured: 5,
   },
   {
     title: "Bomberman3D",
@@ -89,14 +98,14 @@ export const projects: Project[] = [
     description: "School project: a 3D remake of the NES Bomberman, written in UE5 C++ and Blueprints.",
     tags: ["Unreal Engine 5", "C++", "Blueprints", "Blender", "Substance Painter"],
     github: "https://github.com/redfox-studios/Bomberman3D",
-    featured: 2,
+    images: img("bomberman3d", "1.png", "2.png", "3.png", "4.png"),
+    featured: 3,
   },
   {
     title: "Persona Combat System",
     year: 2026,
     description: "School assignment: a Persona-style combat system.",
-    tags: ["Game Development", "School"],
-    github: "https://github.com/pilot2254/persona-combat-system",
+    tags: ["Game Development", "Unreal Engine"],
   },
   {
     title: "Raspberry Pi Pico",
@@ -154,6 +163,7 @@ export const projects: Project[] = [
     tags: ["TypeScript", "Node.js", "Discord.js", "SQLite"],
     github: "https://github.com/redfox-studios/contrast",
     link: "https://contrast.redfox-studios.com/",
+    images: img("contrast", "1.png", "2.png", "3.png"),
   },
   // {
   //   title: "MAC Spoofer",
@@ -162,13 +172,13 @@ export const projects: Project[] = [
   //   tags: ["C++", "Windows API"],
   //   github: "https://github.com/pilot2254/mac-spoofer",
   // },
-  {
-    title: "Task Cleaner",
-    year: 2025,
-    description: "Watches for listed processes and kills them, for apps that keep restarting themselves.",
-    tags: ["C++", "ImGui", "Windows API"],
-    github: "https://github.com/pilot2254/task-cleaner",
-  },
+  // {
+  //   title: "Task Cleaner",
+  //   year: 2025,
+  //   description: "Watches for listed processes and kills them, for apps that keep restarting themselves.",
+  //   tags: ["C++", "ImGui", "Windows API"],
+  //   github: "https://github.com/pilot2254/task-cleaner",
+  // },
   // {
   //   title: "Message Encoder",
   //   year: 2025,
@@ -183,20 +193,20 @@ export const projects: Project[] = [
   //   tags: ["C++", "ImGui"],
   //   github: "https://github.com/michal-flaska/unnamed-translator",
   // },
-  {
-    title: "Auto Clicker",
-    year: 2025,
-    description: "My winapi learning project. Minimal autoclicker on the Windows API, configured from an .ini file. No GUI, no dependencies.",
-    tags: ["C++", "Windows API"],
-    github: "https://github.com/pilot2254/autoclicker",
-  },
-  {
-    title: "Calculator",
-    year: 2025,
-    description: "Configurable desktop calculator, my first Electron project.",
-    tags: ["Electron", "TypeScript"],
-    github: "https://github.com/michal-flaska/calculator",
-  },
+  // {
+  //   title: "Auto Clicker",
+  //   year: 2025,
+  //   description: "My winapi learning project. Minimal autoclicker on the Windows API, configured from an .ini file. No GUI, no dependencies.",
+  //   tags: ["C++", "Windows API"],
+  //   github: "https://github.com/pilot2254/autoclicker",
+  // },
+  // {
+  //   title: "Calculator",
+  //   year: 2025,
+  //   description: "Configurable desktop calculator, my first Electron project.",
+  //   tags: ["Electron", "TypeScript"],
+  //   github: "https://github.com/michal-flaska/calculator",
+  // },
   {
     title: "RasPI Web",
     year: 2025,
@@ -221,14 +231,14 @@ export const projects: Project[] = [
     tags: ["Unreal Engine 5", "Blueprints", "Game Design", "Team"],
     github: "https://github.com/redfox-studios/ShardDash",
     link: "https://martinarthur.itch.io/shard-dash",
+    images: img("shard-dash", "1.png", "2.png", "3.png", "4.png"),
   },
   {
     title: "Czech Rocket Challenge 2025",
     year: 2025,
     description:
       "Our RedFox Studios entry for the Czech Rocket Challenge. We designed the rocket in OpenRocket and wrote the first reports, then had to stop because of our final-year school project.",
-    tags: ["OpenRocket", "Hardware", "Team"],
-    github: "https://github.com/redfox-studios/czech-rocket-challenge-2025",
+    tags: ["OpenRocket", "Pico", "C++"],
   },
 
 
@@ -279,5 +289,6 @@ export const projects: Project[] = [
     tags: ["Game Development"],
     github: "https://github.com/redfox-studios",
     link: "https://redfox-studios.com",
+    images: img("redfox-studios-website", "1.png", "2.png", "3.png", "4.png", "5.png", "6.png"),
   },
 ];
