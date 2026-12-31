@@ -1,0 +1,53 @@
+---
+// Label, value and a thin bar. Hidden until a script shows it.
+interface Props {
+  id: string;
+  label: string;
+}
+const { id, label } = Astro.props;
+---
+
+<div class="meter" id={id} hidden>
+  <span>{label}</span>
+  <span data-value></span>
+  <progress max="1" value="0" aria-label={label}></progress>
+</div>
+
+<style>
+  .meter {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1rem;
+    font-size: 0.85rem;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-dim);
+  }
+
+  .meter[hidden] {
+    display: none;
+  }
+
+  progress {
+    grid-column: 1 / -1;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border: 0;
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--line-strong);
+  }
+
+  progress::-webkit-progress-bar {
+    background: var(--line-strong);
+  }
+
+  progress::-webkit-progress-value {
+    background: var(--text);
+  }
+
+  progress::-moz-progress-bar {
+    background: var(--text);
+  }
+</style>

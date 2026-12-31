@@ -4,8 +4,12 @@ import ProjectRow from "../components/ProjectRow.astro";
 import Zoom from "../components/Zoom.astro";
 import { projects } from "../data/projects";
 
-const byYear = Map.groupBy(projects, (p) => p.year);
-const years = [...byYear.keys()].sort((a, b) => b - a);
+const inDevelopment = projects.filter((p) => p.inDevelopment);
+const byYear = Map.groupBy(projects.filter((p) => !p.inDevelopment), (p) => p.year);
+const groups = [
+  { label: "In development", list: inDevelopment },
+  ...[...byYear].sort(([a], [b]) => b - a).map(([year, list]) => ({ label: String(year), list })),
+].filter((g) => g.list.length > 0);
 ---
 
 <Base title="Projects" description="Things I've built: Unreal Engine games, C++ tools, Windows internals and graphics experiments.">
@@ -17,10 +21,10 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
   </p>
 
   {
-    years.map((year) => (
+    groups.map(({ label, list }) => (
       <section class="year">
-        <h2 class="label">{year}</h2>
-        {byYear.get(year)!.map((p) => <ProjectRow project={p} />)}
+        <h2 class="label">{label}</h2>
+        {list.map((p) => <ProjectRow project={p} />)}
       </section>
     ))
   }

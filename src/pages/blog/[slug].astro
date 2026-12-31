@@ -3,10 +3,12 @@ import "katex/dist/katex.min.css";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import PostList from "../../components/PostList.astro";
+import PostStats from "../../components/PostStats.astro";
 import Toc from "../../components/Toc.astro";
 import CodeBlocks from "../../components/CodeBlocks.astro";
+import VideoPlayer from "../../components/VideoPlayer.astro";
 import UnsafeLinks from "../../components/UnsafeLinks.astro";
-import { getAllPosts, getListedPosts, readingTime, formatDate, type Post } from "../../lib/posts";
+import { getAllPosts, getListedPosts, formatDate, type Post } from "../../lib/posts";
 
 export async function getStaticPaths() {
   const posts = await getAllPosts();
@@ -45,8 +47,8 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
   <article data-pagefind-body={post.data.unlisted ? undefined : ""}>
     <header>
       <p class="meta">
-        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, "long")}</time>,{" "}
-        {readingTime(post.body)}
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, "long")}</time>
+        <PostStats post={post} count />
       </p>
       <h1>{post.data.title}</h1>
       {
@@ -67,6 +69,7 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
     </div>
   </article>
   <CodeBlocks />
+  <VideoPlayer />
   <UnsafeLinks />
 
   {
@@ -90,6 +93,10 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
   }
 
   .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
     color: var(--text-faint);
     font-size: 0.9rem;
     margin: 0 0 0.75rem;
@@ -141,9 +148,17 @@ const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : undefined;
       });
     });
 
-    // click an image to see it full size
-    document.querySelectorAll<HTMLImageElement>(".prose img").forEach((img) => {
-      img.addEventListener("click", () => openZoom(img.currentSrc || img.src, img.alt));
+    // click an image to see it full size; arrows go through the post's images
+    const imgs = [...document.querySelectorAll<HTMLImageElement>(".prose img")];
+    const items = imgs.map((img) => ({ src: img.currentSrc || img.src, alt: img.alt, el: img }));
+    imgs.forEach((img, i) => {
+      img.tabIndex = 0;
+      img.addEventListener("click", () => openZoom(items, i));
+      img.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        openZoom(items, i);
+      });
     });
   });
 </script>

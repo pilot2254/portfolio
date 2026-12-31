@@ -5,7 +5,7 @@ description: "Everyone learns their first language wrong. Here's how to actually
 tags: ["opinion"]
 ---
 
-I'm currently learning C++. I also work with C# and Assembly (where I suck the most). I used to do JavaScript and TypeScript too, but I stopped with web dev because the scene is oversaturated as hell - [I wrote about that here](/blog/why-i-stopped-with-web-development).
+I'm currently learning C++. I also work with C# and Assembly (where I suck the most). I used to do JavaScript and TypeScript too, but I stopped with web dev because the scene is oversaturated as hell.
 
 Here's the thing - I'm not claiming I'm an expert. I don't know any language 100%. But I've learned enough to recognize when I'm learning wrong. And most people? They're learning wrong.
 
@@ -92,7 +92,7 @@ These small tasks force you to stop overthinking. Just solve the problem. Make i
 
 ## The Web Dev Connection
 
-I mentioned I stopped doing web dev because it's [oversaturated](/blog/why-i-stopped-with-web-development). But here's the thing - even in oversaturated fields, people who actually know their shit stand out.
+I mentioned I stopped doing web dev because it's oversaturated. But here's the thing - even in oversaturated fields, people who actually know their shit stand out.
 
 The problem is most people don't know their shit. They learned by copy-pasting tutorials. They can build a landing page but can't explain how async/await works. They know React but don't understand JavaScript fundamentals.
 

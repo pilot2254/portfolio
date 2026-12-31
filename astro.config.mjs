@@ -8,7 +8,9 @@ import { remarkCallouts } from "./src/lib/remark-callouts.mjs";
 import { rehypeHeadingAnchors } from "./src/lib/rehype-heading-anchors.mjs";
 import { remarkCodeTitles, shikiTitle } from "./src/lib/code-titles.mjs";
 import { rehypeUnsafeLinks } from "./src/lib/rehype-unsafe-links.mjs";
+import { rehypeVideos } from "./src/lib/rehype-videos.mjs";
 import { rehypeLazyImages } from "./src/lib/rehype-lazy-images.mjs";
+import { webpImages } from "./src/lib/webp-images.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 
 // posts with `unlisted: true` stay out of the sitemap
@@ -57,12 +59,12 @@ export default defineConfig({
   fonts,
   // load the next page in the background when a link is hovered
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
-  integrations: [sitemap({ filter: (page) => !unlisted.some((u) => page.endsWith(u)) })],
+  integrations: [sitemap({ filter: (page) => !unlisted.some((u) => page.endsWith(u)) }), webpImages()],
   markdown: {
     shikiConfig: { theme: "one-dark-pro", wrap: false, transformers: [shikiTitle] },
     processor: unified({
       remarkPlugins: [remarkMath, remarkCallouts, remarkCodeTitles],
-      rehypePlugins: [rehypeKatex, rehypeHeadingAnchors, rehypeUnsafeLinks, rehypeLazyImages],
+      rehypePlugins: [rehypeKatex, rehypeHeadingAnchors, rehypeUnsafeLinks, rehypeVideos, rehypeLazyImages],
     }),
   },
 });
